@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.11.5">
-<!-- family-dashboard 1.11.5 · ✅ Daily to-do: added 'Study 20 vocab words' for Stella and Luna (default template + live Firebase todos) -->
+<meta name="app-version" content="1.11.6">
+<!-- family-dashboard 1.11.6 · 📚 Vocab: synonyms and antonyms now come with their own example sentences (synExample/synExampleKo, antExample/antExampleKo) -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1006,8 +1006,13 @@ main{padding-top:2px}
 .vi-body{margin-top:7px;transition:filter .18s ease,opacity .18s ease}
 .vocab-item.masked .vi-body{display:none}
 .vi-meaning{font-family:var(--font-title);font-size:15.5px;color:#7A5726;line-height:1.4}
-.vi-rel{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.vi-tag{font-size:11.5px;color:var(--ink-soft);background:#FFFCF4;border:1px solid #F1E6D4;border-radius:9px;padding:3px 8px;line-height:1.45}
+.vi-rel{display:flex;flex-direction:column;gap:6px;margin-top:7px}
+.vi-relline{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-left:9px;border-left:3px solid #EDE3D3;margin-left:1px}
+.vi-relline.syn{border-left-color:#D3EBDB}
+.vi-relline.ant{border-left-color:#F9D8E1}
+.vi-relex{margin:1px 0 0;font-size:12.5px;color:#4A3D33;line-height:1.5}
+.vi-relexko{margin:0;font-size:11.5px;color:var(--ink-soft);line-height:1.5}
+.vi-tag{align-self:flex-start;font-size:11.5px;color:var(--ink-soft);background:#FFFCF4;border:1px solid #F1E6D4;border-radius:9px;padding:3px 8px;line-height:1.45}
 .vi-tag b{color:#5C4A3D;font-weight:700;margin-right:2px}
 .vi-tag.syn{background:#F3FBF5;border-color:#D8EEDE}
 .vi-tag.syn b{color:#3F7352}
@@ -1075,6 +1080,41 @@ main{padding-top:2px}
 .quiz-miss li b{font-family:var(--font-title);font-weight:400;font-size:15px;color:#A4566A}
 .quiz-miss li .qm-ko{color:var(--ink-soft);font-size:12.5px}
 .quiz-again{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+
+/* ---------- 📖 vocab reading ---------- */
+.reading-card{border:2px solid #E7E0F2;border-radius:18px;background:#fff;padding:13px 14px 14px;box-shadow:0 2px 0 rgba(230,222,244,.6)}
+.reading-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.reading-genre{font-size:11.5px;font-weight:700;color:#3F6B4C;background:#F1FAF4;border:1.5px solid #CFE8D6;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.reading-grade{font-size:11px;font-weight:700;color:#4F6C96;background:#EBF2FC;border:1px solid #D7E5F8;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.reading-say{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 12px;border-radius:12px;border:2px solid #E7E0F2;background:#FFFCF4;font-family:var(--font-title);font-size:13px;color:#5C4A3D;box-shadow:0 2px 0 #EFE7DA}
+.reading-say:active{transform:translateY(2px);box-shadow:none}
+.reading-title{font-family:var(--font-title);font-size:19px;font-weight:400;line-height:1.3;color:#4A3D33;margin:2px 0 8px;letter-spacing:-.2px}
+.reading-passage{font-size:14.5px;line-height:1.72;color:#4A3D33;margin:0;white-space:pre-line}
+.reading-note{font-size:11.5px;color:var(--ink-soft);line-height:1.5;margin:9px 0 0}
+.reading-q{margin:12px 0 0;border:2px solid #EFE7DA;border-radius:16px;background:#FFFDF8;padding:11px 12px 12px}
+.reading-q.done{border-color:#E4EEF9;background:#FCFEFF}
+.rq-text{font-size:14.5px;line-height:1.5;color:#4A3D33;margin:0 0 9px}
+.rq-num{display:inline-block;margin:0 5px 0 0;padding:0 7px 1px;border-radius:8px;background:#F1ECFF;border:1.5px solid #DED5F2;color:#61509A;font-family:var(--font-title);font-size:12.5px;line-height:1.5;vertical-align:1px}
+.rq-opts{display:grid;grid-template-columns:1fr;gap:7px}
+.rq-opt{display:flex;align-items:flex-start;gap:9px;min-height:46px;padding:8px 11px;border-radius:13px;border:2px solid #E9E2F5;background:#fff;text-align:left;font-size:14px;line-height:1.4;color:#4A3D33;box-shadow:0 2px 0 #EDE7F7}
+.rq-opt:active{transform:translateY(2px);box-shadow:none}
+.rq-opt .qo-key{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:#F3EEFF;color:#7B6AA8;display:grid;place-items:center;font-size:11.5px;font-weight:700}
+.rq-opt.picked{border-color:#B6A4E6;background:#F7F2FF;box-shadow:0 2px 0 #DFD6F3}
+.rq-opt.picked .qo-key{background:#DED3F7;color:#5B4890}
+.rq-opt.right{border-color:#9FD3AE;background:#F2FBF4;box-shadow:0 2px 0 #CFE8D6}
+.rq-opt.right .qo-key{background:#D8F0DF;color:#3F7352}
+.rq-opt.wrong{border-color:#F3B8C4;background:#FFF5F7;box-shadow:0 2px 0 #F8DDE4}
+.rq-opt.wrong .qo-key{background:#FFE0E7;color:#A4566A}
+.rq-opt.dim{opacity:.55}
+.rq-opt:disabled{cursor:default}
+.rq-fb{margin:9px 0 0;border-radius:13px;padding:8px 11px;font-size:12.5px;line-height:1.55}
+.rq-fb.good{background:#F2FBF4;border:1.5px solid #CFE8D6;color:#3F6B4C}
+.rq-fb.bad{background:#FFF5F7;border:1.5px solid #F3CDD6;color:#8E4A5C}
+.rq-fb b{font-family:var(--font-title);font-weight:400}
+.reading-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.reading-actions .btn{flex:1 1 auto}
+.reading-score{margin:12px 0 0;text-align:center;font-family:var(--font-title);font-size:17px;color:#4A3D33;background:#F6FAFF;border:2px solid #E4EEF9;border-radius:15px;padding:10px}
+.reading-score b{font-weight:400;color:#3F7352}
 
 /* ---------- responsive ---------- */
 @media (min-width:720px){
@@ -1264,9 +1304,10 @@ main{padding-top:2px}
         </div>
         <p class="vocab-histhint" id="vocabHistHint" hidden></p>
 
-        <div class="vocab-modes" id="vocabModes" role="group" aria-label="Study or quiz">
+        <div class="vocab-modes" id="vocabModes" role="group" aria-label="Study, quiz or reading">
           <button class="vocab-mode" type="button" data-vmode="study" aria-pressed="true"><span aria-hidden="true">📖</span> Study</button>
           <button class="vocab-mode" type="button" data-vmode="quiz" aria-pressed="false"><span aria-hidden="true">📝</span> Quiz</button>
+          <button class="vocab-mode" type="button" data-vmode="reading" aria-pressed="false"><span aria-hidden="true">📖</span> Reading</button>
         </div>
 
         <div id="vocabStudy">
@@ -1297,6 +1338,10 @@ main{padding-top:2px}
             </div>
           </div>
           <div id="quizResult" hidden></div>
+        </div>
+
+        <div id="vocabReading" hidden>
+          <div id="readingBody"></div>
         </div>
 
         <p class="vocab-foot" id="vocabFoot">Stella · Wordly Wise 4 (Grade 4) · Luna · Grade 2</p>
@@ -4341,7 +4386,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.11.5</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.11.6</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -5236,7 +5281,12 @@ function vocabWord(x){
     syn: String(x.syn || '').trim().slice(0, 120),
     ant: String(x.ant || '').trim().slice(0, 120),
     example: String(x.example || '').trim().slice(0, 220),
-    exampleKo: String(x.exampleKo || '').trim().slice(0, 220)
+    exampleKo: String(x.exampleKo || '').trim().slice(0, 220),
+    /* 유의어·반의어 예문 — 없던 시절 단어에는 비어 있고, 그때는 예전처럼 표시해요 */
+    synExample: String(x.synExample || '').trim().slice(0, 220),
+    synExampleKo: String(x.synExampleKo || '').trim().slice(0, 220),
+    antExample: String(x.antExample || '').trim().slice(0, 220),
+    antExampleKo: String(x.antExampleKo || '').trim().slice(0, 220)
   };
 }
 /* Firebase는 배열을 번호 키를 가진 객체로 돌려줄 때도 있어요 */
@@ -5261,19 +5311,24 @@ function normalizeVocab(raw, fallback){
       date: /^\d{4}-\d{2}-\d{2}$/.test(String(fallback.date || '')) ? String(fallback.date) : '',
       updatedAt: num(fallback.updatedAt, 0),
       stella: Array.isArray(fallback.stella) ? fallback.stella : [],
-      luna: Array.isArray(fallback.luna) ? fallback.luna : []
+      luna: Array.isArray(fallback.luna) ? fallback.luna : [],
+      reading: vocabReadingAll(fallback.reading)
     };
   }
-  return { date: date, updatedAt: Math.round(num(src && src.updatedAt, 0)), stella: stella, luna: luna };
+  return { date: date, updatedAt: Math.round(num(src && src.updatedAt, 0)), stella: stella, luna: luna,
+    reading: vocabReadingAll(src ? src.reading : null) };
 }
 function vocabPayload(){
   var v = (state && state.vocab) || {};
-  return {
+  var out = {
     date: String(v.date || ''),
     updatedAt: Math.round(num(v.updatedAt, 0)),
     stella: Array.isArray(v.stella) ? v.stella : [],
     luna: Array.isArray(v.luna) ? v.luna : []
   };
+  /* 📖 리딩 지문도 함께 보낸요 — 다른 기기의 저장(push)이 지문을 지우지 않도록요 */
+  if(isObject(v.reading)) out.reading = v.reading;
+  return out;
 }
 function vocabRootUrl(){
   var st = (state && state.settings) ? state.settings : {};
@@ -5551,8 +5606,20 @@ function vocabItemHTML(w, i){
   var masked = !!vocab.mode && !revealed;
   var cls = 'vocab-item' + (masked ? ' masked' : '') + (revealed ? ' revealed' : '');
   var rel = '';
-  if(w.syn) rel += '<span class="vi-tag syn"><b>Synonym</b>' + esc(w.syn) + '</span>';
-  if(w.ant) rel += '<span class="vi-tag ant"><b>Antonym</b>' + esc(w.ant) + '</span>';
+  if(w.syn || w.synExample){
+    rel += '<div class="vi-relline syn">' +
+      (w.syn ? '<span class="vi-tag syn"><b>Synonym</b>' + esc(w.syn) + '</span>' : '') +
+      (w.synExample ? '<p class="vi-relex">“' + esc(w.synExample) + '”</p>' : '') +
+      (w.synExampleKo ? '<p class="vi-relexko">' + esc(w.synExampleKo) + '</p>' : '') +
+    '</div>';
+  }
+  if(w.ant || w.antExample){
+    rel += '<div class="vi-relline ant">' +
+      (w.ant ? '<span class="vi-tag ant"><b>Antonym</b>' + esc(w.ant) + '</span>' : '') +
+      (w.antExample ? '<p class="vi-relex">“' + esc(w.antExample) + '”</p>' : '') +
+      (w.antExampleKo ? '<p class="vi-relexko">' + esc(w.antExampleKo) + '</p>' : '') +
+    '</div>';
+  }
   var pos = w.pos
     ? '<span class="vi-pos">' + esc(w.pos) + (w.posKo ? ' · ' + esc(w.posKo) : '') + '</span>'
     : '';
@@ -5577,7 +5644,7 @@ function renderVocab(){
   if(vocab.kid !== 'Stella' && vocab.kid !== 'Luna'){
     vocab.kid = (state && state.ui && state.ui.kid === 'Luna') ? 'Luna' : 'Stella';
   }
-  if(vocab.tab !== 'quiz') vocab.tab = 'study';
+  if(vocab.tab !== 'quiz' && vocab.tab !== 'reading') vocab.tab = 'study';
   var kidsBox = document.getElementById('vocabKids');
   if(kidsBox){
     kidsBox.innerHTML = [['Stella', '4th grade'], ['Luna', '2nd grade']].map(function(k){
@@ -5610,8 +5677,10 @@ function renderVocab(){
   }
   var study = document.getElementById('vocabStudy');
   var quiz = document.getElementById('vocabQuiz');
-  if(study) study.hidden = vocab.tab === 'quiz';
+  var read = document.getElementById('vocabReading');
+  if(study) study.hidden = vocab.tab !== 'study';
   if(quiz) quiz.hidden = vocab.tab !== 'quiz';
+  if(read) read.hidden = vocab.tab !== 'reading';
   var hide = document.getElementById('vocabHide');
   if(hide){
     hide.setAttribute('aria-pressed', vocab.mode ? 'true' : 'false');
@@ -5647,6 +5716,10 @@ function renderVocab(){
       return;
     }
     vqSync();
+    return;
+  }
+  if(vocab.tab === 'reading'){
+    renderReading();
     return;
   }
   if(dayBusy || dayFail){
@@ -6103,6 +6176,155 @@ function renderQuiz(){
 }
 /* 퀴즈는 화면 안에서만 도는 연습이라 저장하지 않아요 — 다른 기기·새로고침에 영향 없음 */
 
+/* ---------- 📖 Reading: short passage + multiple-choice questions ----------
+   Firebase: familyDashboard/v1/vocab.reading = { stella:{title,genre,passage,questions:[…]}, luna:{…} }
+   (vocabHistory/{date}.json 에도 같은 모양으로 들어 있어요.)
+   지문이 없던 날은 안내 문구만 보여 주고 오류 없이 넘어가요. */
+var reading = { sig: '', kid: '', picks: {}, checked: false };
+
+function readingNorm(x){
+  if(!isObject(x)) return null;
+  var passage = String(x.passage || '').trim().slice(0, 2400);
+  if(!passage) return null;
+  var qs = [];
+  (Array.isArray(x.questions) ? x.questions : []).forEach(function(q){
+    if(!isObject(q)) return;
+    var text = String(q.q || q.question || '').trim().slice(0, 300);
+    var ch = (Array.isArray(q.choices) ? q.choices : []).map(function(c){
+      return String(c == null ? '' : c).trim().slice(0, 220);
+    }).filter(function(c){ return !!c; }).slice(0, 6);
+    if(!text || ch.length < 2) return;
+    var ans = 0;
+    if(typeof q.answer === 'number' && q.answer >= 0 && q.answer < ch.length){
+      ans = Math.round(q.answer);
+    } else {
+      var want = String(q.answer == null ? '' : q.answer).trim().toLowerCase();
+      var at = ch.map(function(c){ return c.toLowerCase(); }).indexOf(want);
+      ans = at < 0 ? 0 : at;
+    }
+    qs.push({
+      q: text,
+      choices: ch,
+      answer: ans,
+      explanation: String(q.explanation || '').trim().slice(0, 400)
+    });
+  });
+  return {
+    title: String(x.title || '').trim().slice(0, 120),
+    genre: String(x.genre || '').trim().slice(0, 40),
+    passage: passage,
+    questions: qs.slice(0, 8)
+  };
+}
+function vocabReadingAll(raw){
+  if(!isObject(raw)) return null;
+  var s = readingNorm(raw.stella), l = readingNorm(raw.luna);
+  if(!s && !l) return null;
+  return { stella: s, luna: l };
+}
+function vocabReadingFor(kid){
+  var v = vocabViewVocab() || {};
+  if(!isObject(v.reading)) return null;
+  return readingNorm(v.reading[kid === 'Luna' ? 'luna' : 'stella']);
+}
+function readingSig(){
+  var v = vocabViewVocab() || {};
+  return [vocab.kid, String(v.date || ''), Math.round(num(v.updatedAt, 0))].join('|');
+}
+/* 보기 고르기 — 다시 누르면 선택이 풀려요 */
+function readingPick(qi, ci){
+  if(reading.checked) return;
+  var key = String(qi);
+  reading.picks[key] = (reading.picks[key] === ci) ? undefined : ci;
+  if(reading.picks[key] === undefined) delete reading.picks[key];
+  renderReading();
+}
+function readingCheck(){
+  reading.checked = true;
+  renderReading();
+}
+function readingAgain(){
+  reading.picks = {};
+  reading.checked = false;
+  renderReading();
+}
+/* 해설이 바로 이어 붙지 않게 — 보기 끝에 마침표가 없으면 찍어 줘요 */
+function endDot(text){
+  var t = String(text || '').trim();
+  return /[.!?"”’]$/.test(t) ? '' : '.';
+}
+function readingSpeak(){
+  var r = vocabReadingFor(vocab.kid);
+  if(!r) return;
+  vocabSay((r.title ? r.title + '. ' : '') + r.passage);
+}
+function renderReading(){
+  var box = document.getElementById('readingBody');
+  if(!box) return;
+  var busy = !!(vocab.viewLoading && vocab.viewLoading === vocab.sel);
+  var fail = !busy && !!(vocab.viewError && vocab.viewError === vocab.sel);
+  if(busy || fail){ box.innerHTML = vocabDayMsgHTML(busy, fail); return; }
+  var sig = readingSig();
+  if(reading.sig !== sig){ reading.sig = sig; reading.kid = vocab.kid; reading.picks = {}; reading.checked = false; }
+  var r = vocabReadingFor(vocab.kid);
+  if(!r){
+    box.innerHTML = '<div class="vocab-daymsg"><span aria-hidden="true">📖</span> No reading passage for this date.</div>';
+    return;
+  }
+  var keys = ['A', 'B', 'C', 'D', 'E', 'F'];
+  var total = r.questions.length;
+  var right = 0;
+  var qHtml = r.questions.map(function(q, qi){
+    var picked = reading.picks[String(qi)];
+    var ok = picked === q.answer;
+    if(reading.checked && ok) right++;
+    var opts = q.choices.map(function(c, ci){
+      var cls = 'rq-opt';
+      if(reading.checked){
+        if(ci === q.answer) cls += ' right';
+        else if(ci === picked) cls += ' wrong';
+        else cls += ' dim';
+      } else if(ci === picked){
+        cls += ' picked';
+      }
+      return '<button class="' + cls + '" type="button" data-rpick="' + qi + '-' + ci + '"' +
+        ' aria-pressed="' + (ci === picked ? 'true' : 'false') + '"' + (reading.checked ? ' disabled' : '') + '>' +
+        '<span class="qo-key" aria-hidden="true">' + keys[ci] + '</span>' +
+        '<span class="qo-word">' + esc(c) + '</span></button>';
+    }).join('');
+    var fb = '';
+    if(reading.checked){
+      var lead = ok
+        ? '✅ Correct!'
+        : (picked === undefined ? '➖ No answer picked. ' : '❌ Not quite. ') +
+          'The answer is ' + keys[q.answer] + '. <b>' + esc(q.choices[q.answer]) + '</b>';
+      fb = '<div class="rq-fb ' + (ok ? 'good' : 'bad') + '">' + lead +
+        (q.explanation ? (ok ? ' ' : endDot(q.choices[q.answer]) + ' ') + esc(q.explanation) : '') + '</div>';
+    }
+    return '<div class="reading-q' + (reading.checked ? ' done' : '') + '">' +
+      '<p class="rq-text"><span class="rq-num">Q' + (qi + 1) + '.</span>' + esc(q.q) + '</p>' +
+      '<div class="rq-opts">' + opts + '</div>' + fb + '</div>';
+  }).join('');
+  var html = '<article class="reading-card">' +
+    '<div class="reading-head">' +
+      (r.genre ? '<span class="reading-genre">' + esc(r.genre) + '</span>' : '') +
+      '<span class="reading-grade">' + esc(vocab.kid) + (vocab.kid === 'Luna' ? ' · 2nd grade' : ' · 4th grade') + '</span>' +
+      '<button class="reading-say" type="button" data-rsay="1" aria-label="Read the passage aloud"><span aria-hidden="true">🔊</span> Read to me</button>' +
+    '</div>' +
+    (r.title ? '<h3 class="reading-title">' + esc(r.title) + '</h3>' : '') +
+    '<p class="reading-passage">' + esc(r.passage) + '</p>' +
+    (total ? '<p class="reading-note">Read the passage, then answer the ' + total + ' questions below.</p>' : '') +
+    '</article>';
+  if(total){ html += '<div class="reading-qs">' + qHtml + '</div>'; }
+  if(reading.checked){
+    html += '<div class="reading-score"><b>' + right + '</b> / ' + total + ' correct</div>' +
+      '<div class="reading-actions"><button class="btn ghost" type="button" data-rreset="1"><span aria-hidden="true">🔄</span> Try Again</button></div>';
+  } else if(total){
+    html += '<div class="reading-actions"><button class="btn primary" type="button" data-rcheck="1">Check Answers</button></div>';
+  }
+  box.innerHTML = html;
+}
+
 /* =========================================================
    Tabs + rendering all
    ========================================================= */
@@ -6429,7 +6651,8 @@ function bindEvents(){
   $('#vocabModes').addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('[data-vmode]') : null;
     if(!b) return;
-    vocab.tab = b.getAttribute('data-vmode') === 'quiz' ? 'quiz' : 'study';
+    vocab.tab = b.getAttribute('data-vmode') === 'quiz' ? 'quiz'
+      : (b.getAttribute('data-vmode') === 'reading' ? 'reading' : 'study');
     renderVocab();
   });
   $('#vocabKids').addEventListener('click', function(e){
@@ -6462,6 +6685,22 @@ function bindEvents(){
     var i = String(card.getAttribute('data-i') || '');
     vocab.revealed[i] = !vocab.revealed[i];
     renderVocab();
+  });
+
+  /* 📖 단어장 리딩 */
+  $('#vocabReading').addEventListener('click', function(e){
+    var t = e.target.closest ? e.target : null;
+    if(!t) return;
+    var say = t.closest('[data-rsay]');
+    if(say){ readingSpeak(); return; }
+    var pick = t.closest('[data-rpick]');
+    if(pick){
+      var parts = String(pick.getAttribute('data-rpick') || '').split('-');
+      readingPick(parts[0], Number(parts[1]));
+      return;
+    }
+    if(t.closest('[data-rcheck]')){ readingCheck(); return; }
+    if(t.closest('[data-rreset]')){ readingAgain(); return; }
   });
 
   /* 📝 단어장 퀴즈 */
