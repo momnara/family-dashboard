@@ -6468,7 +6468,7 @@ function readingSummaryFbHTML(r){
       '<ul class="sfb-list">' + res.ok.map(function(kp){
         return '<li><span class="sfb-ic" aria-hidden="true">✅</span>' + esc(kp.label) + '</li>';
       }).join('') + '</ul>' +
-      (sample ? '<div class="sfb-model"><b>Model Summary</b>' + esc(sample) + '</div>' : '') + '</div>';
+      (sample && !reading.sampleOpen ? '<div class="sfb-model"><b>Model Summary</b>' + esc(sample) + '</div>' : '') + '</div>';
   }
   if(res.kind === 'partial'){
     return '<div class="sfb part"><div class="sfb-t">👍 Good start!</div>' +
