@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.11.6">
-<!-- family-dashboard 1.11.6 · 📚 Vocab: synonyms and antonyms now come with their own example sentences (synExample/synExampleKo, antExample/antExampleKo) -->
+<meta name="app-version" content="1.11.7">
+<!-- family-dashboard 1.11.7 · 📖 Reading: wrong answers no longer show the answer right away — a 💡 How to find it tip points back to the passage, 🔄 Retry Wrong Ones re-asks only the missed questions, and ✅ Why this is the answer explains each correct one -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1111,6 +1111,15 @@ main{padding-top:2px}
 .rq-fb.good{background:#F2FBF4;border:1.5px solid #CFE8D6;color:#3F6B4C}
 .rq-fb.bad{background:#FFF5F7;border:1.5px solid #F3CDD6;color:#8E4A5C}
 .rq-fb b{font-family:var(--font-title);font-weight:400}
+.rq-fb-t{font-family:var(--font-title);font-weight:400}
+.rq-why{margin:5px 0 0}
+.rq-fb .rq-why b{font-weight:400}
+.rq-hint{margin:8px 0 0;padding:7px 9px;border-radius:11px;background:#FFFBF0;border:1.5px dashed #E8D49C;color:#7A6435;font-size:12px;line-height:1.5}
+.rq-hint b{display:block;font-family:var(--font-title);font-weight:400;color:#8A6D2F;margin:0 0 2px;font-size:12.5px}
+.rq-show{margin:8px 0 0;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 11px;border-radius:10px;border:1.5px solid #E3D6F2;background:#fff;color:#6A5A8C;font-family:var(--font-title);font-size:12px;box-shadow:0 1px 0 #EDE7F7}
+.rq-show:active{transform:translateY(1px);box-shadow:none}
+.reading-q.kept{border-color:#CFE8D6;background:#F8FDF9}
+.reading-score-sub{font-size:12px;color:var(--ink-soft);margin:4px 0 0}
 .reading-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 .reading-actions .btn{flex:1 1 auto}
 .reading-score{margin:12px 0 0;text-align:center;font-family:var(--font-title);font-size:17px;color:#4A3D33;background:#F6FAFF;border:2px solid #E4EEF9;border-radius:15px;padding:10px}
@@ -4386,7 +4395,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.11.6</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.11.7</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -6179,8 +6188,26 @@ function renderQuiz(){
 /* ---------- 📖 Reading: short passage + multiple-choice questions ----------
    Firebase: familyDashboard/v1/vocab.reading = { stella:{title,genre,passage,questions:[…]}, luna:{…} }
    (vocabHistory/{date}.json 에도 같은 모양으로 들어 있어요.)
-   지문이 없던 날은 안내 문구만 보여 주고 오류 없이 넘어가요. */
-var reading = { sig: '', kid: '', picks: {}, checked: false };
+   지문이 없던 날은 안내 문구만 보여 주고 오류 없이 넘어가요.
+   틀린 문항은 정답을 바로 초록색으로 알려 주지 않고 💡 How to find it 팁으로
+   지문에서 단서를 다시 찾게 하고, 🔄 Retry Wrong Ones 로 틀린 문항만 다시 풀어요. */
+var reading = { sig: '', kid: '', picks: {}, checked: false, retry: false, wrong: [], revealed: {}, round: 1 };
+
+function readingReset(){
+  reading.picks = {};
+  reading.checked = false;
+  reading.retry = false;
+  reading.wrong = [];
+  reading.revealed = {};
+  reading.round = 1;
+}
+/* 지금 이 문항을 고를 수 있는지 — 재시도 중에는 틀렸던 문항만 다시 골라요 */
+function readingActive(qi){
+  var n = Number(qi);
+  return !reading.retry || reading.wrong.indexOf(n) >= 0;
+}
+/* 팁이 없는 예전 데이터도 막히지 않게 — 지문을 다시 보라는 기본 안내 */
+var READING_TIP_FALLBACK = 'Read the passage again and look for the sentence that talks about this question. The clue is hiding there.';
 
 function readingNorm(x){
   if(!isObject(x)) return null;
@@ -6206,7 +6233,8 @@ function readingNorm(x){
       q: text,
       choices: ch,
       answer: ans,
-      explanation: String(q.explanation || '').trim().slice(0, 400)
+      explanation: String(q.explanation || '').trim().slice(0, 400),
+      tip: String(q.tip || '').trim().slice(0, 400)
     });
   });
   return {
@@ -6234,6 +6262,7 @@ function readingSig(){
 /* 보기 고르기 — 다시 누르면 선택이 풀려요 */
 function readingPick(qi, ci){
   if(reading.checked) return;
+  if(!readingActive(qi)) return;
   var key = String(qi);
   reading.picks[key] = (reading.picks[key] === ci) ? undefined : ci;
   if(reading.picks[key] === undefined) delete reading.picks[key];
@@ -6241,11 +6270,41 @@ function readingPick(qi, ci){
 }
 function readingCheck(){
   reading.checked = true;
+  var r = vocabReadingFor(vocab.kid);
+  if(r){
+    /* 이번 라운드에서 틀린 문항만 모아 둬요 (재시도에서는 맞힌 문항이 빠지고 남은 것만 남아요) */
+    reading.wrong = r.questions.map(function(q, qi){
+      return reading.picks[String(qi)] === q.answer ? -1 : qi;
+    }).filter(function(qi){ return qi >= 0; });
+  }
   renderReading();
 }
 function readingAgain(){
-  reading.picks = {};
+  readingReset();
+  renderReading();
+}
+/* 🔄 Retry Wrong Ones — 맞힌 문항은 초록 완료 상태로 두고 틀린 문항만 새로 골라요 */
+function readingRetry(){
+  var r = vocabReadingFor(vocab.kid);
+  if(!r) return;
+  var wrong = r.questions.map(function(q, qi){
+    return reading.picks[String(qi)] === q.answer ? -1 : qi;
+  }).filter(function(qi){ return qi >= 0; });
+  if(!wrong.length) return;
+  wrong.forEach(function(qi){ delete reading.picks[String(qi)]; });
+  reading.wrong = wrong;
+  reading.retryTotal = wrong.length;
+  reading.revealed = {};
+  reading.retry = true;
+  reading.round = 2;
   reading.checked = false;
+  renderReading();
+  var first = document.querySelector('[data-rpick^="' + wrong[0] + '-"]');
+  if(first && first.scrollIntoView){ try{ first.scrollIntoView({ block: 'center' }); }catch(e){} }
+}
+/* 👀 Show Answer — 재시도 중 답이 궁금할 때 직접 열어 봐요 */
+function readingShowAnswer(qi){
+  reading.revealed[String(qi)] = true;
   renderReading();
 }
 /* 해설이 바로 이어 붙지 않게 — 보기 끝에 마침표가 없으면 찍어 줘요 */
@@ -6265,7 +6324,7 @@ function renderReading(){
   var fail = !busy && !!(vocab.viewError && vocab.viewError === vocab.sel);
   if(busy || fail){ box.innerHTML = vocabDayMsgHTML(busy, fail); return; }
   var sig = readingSig();
-  if(reading.sig !== sig){ reading.sig = sig; reading.kid = vocab.kid; reading.picks = {}; reading.checked = false; }
+  if(reading.sig !== sig){ reading.sig = sig; reading.kid = vocab.kid; readingReset(); }
   var r = vocabReadingFor(vocab.kid);
   if(!r){
     box.innerHTML = '<div class="vocab-daymsg"><span aria-hidden="true">📖</span> No reading passage for this date.</div>';
@@ -6274,34 +6333,61 @@ function renderReading(){
   var keys = ['A', 'B', 'C', 'D', 'E', 'F'];
   var total = r.questions.length;
   var right = 0;
+  var wrongNow = [];
   var qHtml = r.questions.map(function(q, qi){
     var picked = reading.picks[String(qi)];
     var ok = picked === q.answer;
-    if(reading.checked && ok) right++;
+    var active = readingActive(qi);
+    /* 1회차에 맞힌 문항 — 재시도 중에도 초록 완료 상태로 그대로 둬요 */
+    var kept = reading.retry && !active;
+    var done = kept || (reading.checked && active);
+    /* 틀린 문항의 정답은 바로 스포하지 않아요 — Show Answer 를 눌렀거나
+       2회차(재시도)에서도 또 틀렸을 때만 열어 줘요 */
+    var showAns = kept || (done && (ok || reading.revealed[String(qi)] || (reading.retry && reading.checked)));
+    if(reading.checked && active){
+      if(ok) right++;
+      else wrongNow.push(qi);
+    } else if(kept){
+      right++;
+    }
     var opts = q.choices.map(function(c, ci){
       var cls = 'rq-opt';
-      if(reading.checked){
-        if(ci === q.answer) cls += ' right';
-        else if(ci === picked) cls += ' wrong';
+      if(done){
+        if(ci === q.answer && showAns) cls += ' right';
+        else if(ci === picked && !ok) cls += ' wrong';
         else cls += ' dim';
       } else if(ci === picked){
         cls += ' picked';
       }
       return '<button class="' + cls + '" type="button" data-rpick="' + qi + '-' + ci + '"' +
-        ' aria-pressed="' + (ci === picked ? 'true' : 'false') + '"' + (reading.checked ? ' disabled' : '') + '>' +
+        ' aria-pressed="' + (ci === picked ? 'true' : 'false') + '"' + ((done || !active) ? ' disabled' : '') + '>' +
         '<span class="qo-key" aria-hidden="true">' + keys[ci] + '</span>' +
         '<span class="qo-word">' + esc(c) + '</span></button>';
     }).join('');
     var fb = '';
-    if(reading.checked){
-      var lead = ok
-        ? '✅ Correct!'
-        : (picked === undefined ? '➖ No answer picked. ' : '❌ Not quite. ') +
-          'The answer is ' + keys[q.answer] + '. <b>' + esc(q.choices[q.answer]) + '</b>';
-      fb = '<div class="rq-fb ' + (ok ? 'good' : 'bad') + '">' + lead +
-        (q.explanation ? (ok ? ' ' : endDot(q.choices[q.answer]) + ' ') + esc(q.explanation) : '') + '</div>';
+    if(done && (ok || kept)){
+      fb = '<div class="rq-fb good"><span class="rq-fb-t">✅ Correct!</span>' +
+        (q.explanation ? '<div class="rq-why"><b>Why this is the answer:</b> ' + esc(q.explanation) + '</div>' : '') +
+        '</div>';
+    } else if(done){
+      var head = picked === undefined ? '➖ No answer picked.' : '❌ Not quite.';
+      if(showAns){
+        fb = '<div class="rq-fb bad"><span class="rq-fb-t">' + head + '</span> ' +
+          'The answer is <b>' + keys[q.answer] + '. ' + esc(q.choices[q.answer]) + endDot(q.choices[q.answer]) + '</b>' +
+          (q.explanation ? '<div class="rq-why"><b>Why this is the answer:</b> ' + esc(q.explanation) + '</div>' : '') +
+          '</div>';
+      } else {
+        fb = '<div class="rq-fb bad"><span class="rq-fb-t">' + head + '</span> ' +
+          'Look back at the passage and find the clue.' +
+          '<div class="rq-hint"><b>💡 How to find it</b>' + esc(q.tip || READING_TIP_FALLBACK) + '</div>' +
+          '<button class="rq-show" type="button" data-rshow="' + qi + '">👀 Show Answer</button>' +
+          '</div>';
+      }
+    } else if(!done && reading.retry){
+      /* 재시도 중에는 채점 전에도 팁을 먼저 보여 줘요 */
+      fb = '<div class="rq-hint"><b>💡 How to find it</b>' + esc(q.tip || READING_TIP_FALLBACK) + '</div>';
     }
-    return '<div class="reading-q' + (reading.checked ? ' done' : '') + '">' +
+    return '<div class="reading-q' + (done ? ' done' : '') + (kept ? ' kept' : '') + '">' +
       '<p class="rq-text"><span class="rq-num">Q' + (qi + 1) + '.</span>' + esc(q.q) + '</p>' +
       '<div class="rq-opts">' + opts + '</div>' + fb + '</div>';
   }).join('');
@@ -6313,12 +6399,17 @@ function renderReading(){
     '</div>' +
     (r.title ? '<h3 class="reading-title">' + esc(r.title) + '</h3>' : '') +
     '<p class="reading-passage">' + esc(r.passage) + '</p>' +
-    (total ? '<p class="reading-note">Read the passage, then answer the ' + total + ' questions below.</p>' : '') +
+    (total ? '<p class="reading-note">' + (reading.retry ? 'Try the ones you missed again. Read the passage carefully — the clues are there.' : 'Read the passage, then answer the ' + total + ' questions below.') + '</p>' : '') +
     '</article>';
   if(total){ html += '<div class="reading-qs">' + qHtml + '</div>'; }
   if(reading.checked){
-    html += '<div class="reading-score"><b>' + right + '</b> / ' + total + ' correct</div>' +
-      '<div class="reading-actions"><button class="btn ghost" type="button" data-rreset="1"><span aria-hidden="true">🔄</span> Try Again</button></div>';
+    var fixed = reading.retry ? Math.max(0, num(reading.retryTotal, 0) - wrongNow.length) : 0;
+    html += '<div class="reading-score"><b>' + right + '</b> / ' + total + ' correct' +
+      (reading.retry ? '<div class="reading-score-sub">Fixed ' + fixed + ' of ' + num(reading.retryTotal, 0) + ' wrong ones</div>' : '') +
+      '</div>' +
+      '<div class="reading-actions">' +
+      ((wrongNow.length && !reading.retry) ? '<button class="btn mint" type="button" data-rretry="1"><span aria-hidden="true">🔄</span> Retry Wrong Ones</button>' : '') +
+      '<button class="btn ghost" type="button" data-rreset="1"><span aria-hidden="true">🔄</span> Try Again</button></div>';
   } else if(total){
     html += '<div class="reading-actions"><button class="btn primary" type="button" data-rcheck="1">Check Answers</button></div>';
   }
@@ -6701,6 +6792,9 @@ function bindEvents(){
     }
     if(t.closest('[data-rcheck]')){ readingCheck(); return; }
     if(t.closest('[data-rreset]')){ readingAgain(); return; }
+    if(t.closest('[data-rretry]')){ readingRetry(); return; }
+    var show = t.closest('[data-rshow]');
+    if(show){ readingShowAnswer(Number(show.getAttribute('data-rshow'))); return; }
   });
 
   /* 📝 단어장 퀴즈 */
