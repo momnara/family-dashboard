@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.11.7">
-<!-- family-dashboard 1.11.7 · 📖 Reading: wrong answers no longer show the answer right away — a 💡 How to find it tip points back to the passage, 🔄 Retry Wrong Ones re-asks only the missed questions, and ✅ Why this is the answer explains each correct one -->
+<meta name="app-version" content="1.11.8">
+<!-- family-dashboard 1.11.8 · 📖 Reading: ✍️ My Summary — kids write the main idea in 1–2 sentences, Check My Summary compares it with the passage's key points (✅ what they caught, 💡 what to add), and a 👀 Sample Summary is there when they want a model -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1124,6 +1124,37 @@ main{padding-top:2px}
 .reading-actions .btn{flex:1 1 auto}
 .reading-score{margin:12px 0 0;text-align:center;font-family:var(--font-title);font-size:17px;color:#4A3D33;background:#F6FAFF;border:2px solid #E4EEF9;border-radius:15px;padding:10px}
 .reading-score b{font-weight:400;color:#3F7352}
+
+/* ---------- ✍️ My Summary (Reading) ---------- */
+.summary-card{margin:14px 0 0;border:2px solid #E7E0F2;border-radius:18px;background:#fff;padding:13px 14px 14px;box-shadow:0 2px 0 rgba(230,222,244,.6)}
+.summary-head{display:flex;align-items:flex-start;gap:8px}
+.summary-badge{flex:0 0 auto;width:32px;height:32px;border-radius:11px;background:#F1ECFF;border:1.5px solid #DED5F2;display:grid;place-items:center;font-size:17px}
+.summary-title{font-family:var(--font-title);font-size:16.5px;font-weight:400;color:#4A3D33;margin:0;line-height:1.3}
+.summary-q{font-size:12px;color:var(--ink-soft);margin:1px 0 0}
+.summary-help{font-size:12.5px;line-height:1.5;color:#6A5A8C;margin:8px 0 0}
+.summary-input{display:block;width:100%;box-sizing:border-box;margin:9px 0 0;padding:10px 11px;border-radius:13px;border:2px solid #E9E2F5;background:#FFFDF9;font-family:inherit;font-size:14px;line-height:1.55;color:#4A3D33;resize:vertical;min-height:78px}
+.summary-input:focus{outline:none;border-color:#B6A4E6;background:#fff}
+.summary-count{text-align:right;font-size:11px;color:var(--ink-faint);margin:4px 2px 0}
+.summary-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.summary-actions .btn{flex:1 1 auto}
+.summary-sample{margin:10px 0 0;padding:9px 11px;border-radius:12px;background:#FFFCF4;border:1.5px dashed #E8D9B4;font-size:13px;line-height:1.6;color:#6B5A43}
+.summary-sample b{display:block;font-family:var(--font-title);font-weight:400;font-size:12px;color:#8A6D2F;margin:0 0 3px}
+.summary-fb{margin:10px 0 0}
+.sfb{border-radius:13px;padding:9px 11px;font-size:12.5px;line-height:1.55;border:1.5px solid transparent}
+.sfb.good{background:#F2FBF4;border-color:#CFE8D6;color:#3F6B4C}
+.sfb.part{background:#FFFBF0;border-color:#E8D49C;color:#7A6435}
+.sfb.plain{background:#F6FAFF;border-color:#D7E5F8;color:#4F6C96}
+.sfb.short{background:#FFF5F7;border-color:#F3CDD6;color:#8E4A5C}
+.sfb-t{font-family:var(--font-title);font-size:13.5px;font-weight:400;margin:0 0 4px}
+.sfb-sub{font-family:var(--font-title);font-size:12px;margin:6px 0 2px}
+.sfb-list{margin:0;padding:0;list-style:none}
+.sfb-list li{position:relative;padding:0 0 0 18px;margin:3px 0 0}
+.sfb-list li .sfb-ic{position:absolute;left:0;top:0}
+.sfb-list.miss li{padding-left:0;margin-top:5px}
+.sfb-list.miss b{display:block;font-family:var(--font-title);font-weight:400}
+.sfb-model{margin:8px 0 0;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.78);border:1.5px solid #CFE8D6;color:#3F6B4C}
+.sfb-model b{display:block;font-family:var(--font-title);font-weight:400;font-size:12px;margin:0 0 2px}
+.sfb-tip{margin:7px 0 0;font-size:12px;color:var(--ink-soft)}
 
 /* ---------- responsive ---------- */
 @media (min-width:720px){
@@ -4395,7 +4426,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.11.7</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.11.8</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -6191,7 +6222,8 @@ function renderQuiz(){
    지문이 없던 날은 안내 문구만 보여 주고 오류 없이 넘어가요.
    틀린 문항은 정답을 바로 초록색으로 알려 주지 않고 💡 How to find it 팁으로
    지문에서 단서를 다시 찾게 하고, 🔄 Retry Wrong Ones 로 틀린 문항만 다시 풀어요. */
-var reading = { sig: '', kid: '', picks: {}, checked: false, retry: false, wrong: [], revealed: {}, round: 1 };
+var reading = { sig: '', kid: '', picks: {}, checked: false, retry: false, wrong: [], revealed: {}, round: 1,
+  summary: '', summaryRes: null, sampleOpen: false };
 
 function readingReset(){
   reading.picks = {};
@@ -6200,6 +6232,7 @@ function readingReset(){
   reading.wrong = [];
   reading.revealed = {};
   reading.round = 1;
+  readingSummaryLoad();
 }
 /* 지금 이 문항을 고를 수 있는지 — 재시도 중에는 틀렸던 문항만 다시 골라요 */
 function readingActive(qi){
@@ -6237,11 +6270,28 @@ function readingNorm(x){
       tip: String(q.tip || '').trim().slice(0, 400)
     });
   });
+  /* ✍️ 핵심 내용 확인용 — 지문마다 2~3개 핵심 포인트와 모범 요약(없는 예전 지문은 빈 배열) */
+  var kps = [];
+  (Array.isArray(x.keyPoints) ? x.keyPoints : []).forEach(function(kp){
+    if(!isObject(kp)) return;
+    var label = String(kp.label || '').trim().slice(0, 180);
+    if(!label) return;
+    var kws = (Array.isArray(kp.keywords) ? kp.keywords : []).map(function(k){
+      return String(k == null ? '' : k).trim().slice(0, 60);
+    }).filter(function(k){ return !!k; }).slice(0, 12);
+    kps.push({
+      label: label,
+      hint: String(kp.hint || '').trim().slice(0, 300),
+      keywords: kws
+    });
+  });
   return {
     title: String(x.title || '').trim().slice(0, 120),
     genre: String(x.genre || '').trim().slice(0, 40),
     passage: passage,
-    questions: qs.slice(0, 8)
+    questions: qs.slice(0, 8),
+    keyPoints: kps.slice(0, 4),
+    sampleSummary: String(x.sampleSummary || '').trim().slice(0, 500)
   };
 }
 function vocabReadingAll(raw){
@@ -6317,6 +6367,148 @@ function readingSpeak(){
   if(!r) return;
   vocabSay((r.title ? r.title + '. ' : '') + r.passage);
 }
+/* ---------- ✍️ My Summary — 아이가 쓴 핵심 내용을 지문의 keyPoints 와 비교해요 ----------
+   reading[kid] = { …, keyPoints:[{label, hint, keywords:[…]}], sampleSummary }
+   아이가 쓴 글은 Firebase에 올리지 않고 이 기기의 localStorage 에만 잠깐 남겨 둬요
+   (vocab_summary_<date>_<kid>) — 탭을 오가도 사라지지 않게요. */
+function readingSummaryStoreKey(){
+  var v = vocabViewVocab() || {};
+  var d = String(vocab.sel || '') || String(v.date || '');
+  return 'vocab_summary_' + (d || 'today') + '_' + String(vocab.kid || 'Stella').toLowerCase();
+}
+function readingSummaryLoad(){
+  reading.summary = '';
+  reading.summaryRes = null;
+  reading.sampleOpen = false;
+  try{
+    var saved = localStorage.getItem(readingSummaryStoreKey());
+    if(saved) reading.summary = String(saved).slice(0, 600);
+  }catch(e){}
+}
+function readingSummarySave(){
+  try{ localStorage.setItem(readingSummaryStoreKey(), String(reading.summary || '').slice(0, 600)); }catch(e){}
+}
+/* 소문자로 바꾸고 문장부호를 걷어 낸 비교용 글 — "Luna's" → "luna's" */
+function readingNormText(s){
+  return String(s || '').toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+/* keywords 하나가 아이 글에 있는지 — 짧은 말은 그대로/복수형만, 긴 말은 어근 앞부분으로도 봐요
+   (vibrat → vibration · vibrating · vibrates, chase → chased · chasing) */
+function readingHasKeyword(textNorm, kw){
+  var k = readingNormText(kw);
+  if(!k) return false;
+  if(k.indexOf(' ') >= 0) return (' ' + textNorm + ' ').indexOf(' ' + k + ' ') >= 0;
+  var words = textNorm ? textNorm.split(' ') : [];
+  for(var i = 0; i < words.length; i++){
+    var w = words[i];
+    if(w === k || w === k + 's' || w === k + 'es') return true;
+    if(k.length >= 4 && w.length > k.length && w.indexOf(k) === 0) return true;
+  }
+  return false;
+}
+function readingSummaryWords(s){
+  var t = readingNormText(s);
+  return t ? t.split(' ').length : 0;
+}
+function readingSummaryCheck(){
+  var r = vocabReadingFor(vocab.kid);
+  var ta = document.getElementById('readingSummaryInput');
+  var text = String(ta ? ta.value : (reading.summary || '')).replace(/\s+/g, ' ').trim().slice(0, 600);
+  reading.summary = text;
+  readingSummarySave();
+  var kps = (r && Array.isArray(r.keyPoints)) ? r.keyPoints : [];
+  var res = { kind: 'plain', ok: [], miss: [], words: readingSummaryWords(text) };
+  if(res.words < 5){
+    res.kind = 'short';
+  } else if(!kps.length){
+    res.kind = 'plain';
+  } else {
+    var norm = readingNormText(text);
+    kps.forEach(function(kp){
+      var hit = (kp.keywords || []).some(function(k){ return readingHasKeyword(norm, k); });
+      (hit ? res.ok : res.miss).push(kp);
+    });
+    res.kind = res.miss.length ? 'partial' : 'all';
+  }
+  reading.summaryRes = res;
+  renderReading();
+  var fb = document.getElementById('readingSummaryFb');
+  if(fb && fb.scrollIntoView){ try{ fb.scrollIntoView({ block: 'center' }); }catch(e){} }
+}
+/* 아이가 문장을 고치기 시작하면 지난 피드백은 지워요 — 다시 Check My Summary 로 확인 */
+function readingSummaryInput(el){
+  reading.summary = String((el && el.value) || '').slice(0, 600);
+  readingSummarySave();
+  var c = document.getElementById('readingSummaryCount');
+  if(c) c.textContent = readingSummaryWords(reading.summary) + ' words';
+  if(reading.summaryRes){
+    reading.summaryRes = null;
+    var fb = document.getElementById('readingSummaryFb');
+    if(fb) fb.innerHTML = '';
+  }
+}
+function readingSummaryToggle(){
+  reading.sampleOpen = !reading.sampleOpen;
+  renderReading();
+  var s = document.getElementById('readingSample');
+  if(reading.sampleOpen && s && s.scrollIntoView){ try{ s.scrollIntoView({ block: 'center' }); }catch(e){} }
+}
+function readingSummaryFbHTML(r){
+  var res = reading.summaryRes;
+  if(!res) return '';
+  if(res.kind === 'short'){
+    return '<div class="sfb short"><span aria-hidden="true">✍️</span> Write a full sentence (at least 5 words) about the passage!</div>';
+  }
+  var sample = (r && r.sampleSummary) ? r.sampleSummary : '';
+  if(res.kind === 'all'){
+    return '<div class="sfb good"><div class="sfb-t">🌟 Great job! You caught all the main ideas!</div>' +
+      '<ul class="sfb-list">' + res.ok.map(function(kp){
+        return '<li><span class="sfb-ic" aria-hidden="true">✅</span>' + esc(kp.label) + '</li>';
+      }).join('') + '</ul>' +
+      (sample ? '<div class="sfb-model"><b>Model Summary</b>' + esc(sample) + '</div>' : '') + '</div>';
+  }
+  if(res.kind === 'partial'){
+    return '<div class="sfb part"><div class="sfb-t">👍 Good start!</div>' +
+      (res.ok.length ? '<div class="sfb-sub">✅ You got this part:</div><ul class="sfb-list">' +
+        res.ok.map(function(kp){ return '<li><span class="sfb-ic" aria-hidden="true">✅</span>' + esc(kp.label) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="sfb-sub">💡 Try adding:</div><ul class="sfb-list miss">' +
+        res.miss.map(function(kp){
+          return '<li><b>' + esc(kp.label) + '</b>' + (kp.hint ? esc(kp.hint) : '') + '</li>';
+        }).join('') + '</ul>' +
+      '<div class="sfb-tip">Fix your sentence, then press Check My Summary again.</div></div>';
+  }
+  /* keyPoints 가 없는 예전 지문 — 채점 대신 안내만 해요 */
+  return '<div class="sfb plain"><div class="sfb-t">👍 Nice work writing a summary!</div>' +
+    'This passage has no key points saved yet, so I cannot check it part by part. ' +
+    (sample ? 'Compare your sentence with the Sample Summary.' : 'Read your sentence again: does it tell the main idea in your own words?') + '</div>';
+}
+function readingSummaryHTML(r){
+  var kid = vocab.kid === 'Luna' ? 'Luna' : 'Stella';
+  var help = kid === 'Luna'
+    ? 'Write 1–2 short sentences telling who, what happened, and why.'
+    : 'Write 1–2 sentences in English telling the main idea of this passage.';
+  var sample = (r && r.sampleSummary) ? String(r.sampleSummary) : '';
+  var wc = readingSummaryWords(reading.summary || '');
+  return '<div class="summary-card" id="readingSummary">' +
+    '<div class="summary-head"><span class="summary-badge" aria-hidden="true">✍️</span>' +
+      '<div><h3 class="summary-title">My Summary</h3><p class="summary-q">What is the main idea?</p></div></div>' +
+    '<p class="summary-help">' + esc(help) + '</p>' +
+    '<textarea id="readingSummaryInput" class="summary-input" rows="3" maxlength="600" ' +
+      'placeholder="Write your sentence here…" aria-label="My summary of the passage"></textarea>' +
+    '<div class="summary-count" id="readingSummaryCount">' + wc + ' words</div>' +
+    '<div class="summary-actions">' +
+      '<button class="btn primary" type="button" data-rscheck="1">Check My Summary</button>' +
+      (sample ? '<button class="btn ghost" type="button" data-rssample="1" aria-pressed="' + (reading.sampleOpen ? 'true' : 'false') + '">' +
+        (reading.sampleOpen ? '<span aria-hidden="true">🙈</span> Hide Sample' : '<span aria-hidden="true">👀</span> Sample Summary') + '</button>' : '') +
+    '</div>' +
+    ((sample && reading.sampleOpen) ? '<div class="summary-sample" id="readingSample"><b>Sample Summary</b>' + esc(sample) + '</div>' : '') +
+    '<div class="summary-fb" id="readingSummaryFb">' + readingSummaryFbHTML(r) + '</div>' +
+    '</div>';
+}
+
 function renderReading(){
   var box = document.getElementById('readingBody');
   if(!box) return;
@@ -6413,7 +6605,11 @@ function renderReading(){
   } else if(total){
     html += '<div class="reading-actions"><button class="btn primary" type="button" data-rcheck="1">Check Answers</button></div>';
   }
+  /* ✍️ 4지선다 아래 — 지문의 핵심 내용을 직접 써 보고 확인해요 */
+  html += readingSummaryHTML(r);
   box.innerHTML = html;
+  var sum = document.getElementById('readingSummaryInput');
+  if(sum) sum.value = reading.summary || '';
 }
 
 /* =========================================================
@@ -6779,6 +6975,10 @@ function bindEvents(){
   });
 
   /* 📖 단어장 리딩 */
+  $('#vocabReading').addEventListener('input', function(e){
+    var el = e.target;
+    if(el && el.id === 'readingSummaryInput') readingSummaryInput(el);
+  });
   $('#vocabReading').addEventListener('click', function(e){
     var t = e.target.closest ? e.target : null;
     if(!t) return;
@@ -6791,6 +6991,8 @@ function bindEvents(){
       return;
     }
     if(t.closest('[data-rcheck]')){ readingCheck(); return; }
+    if(t.closest('[data-rscheck]')){ readingSummaryCheck(); return; }
+    if(t.closest('[data-rssample]')){ readingSummaryToggle(); return; }
     if(t.closest('[data-rreset]')){ readingAgain(); return; }
     if(t.closest('[data-rretry]')){ readingRetry(); return; }
     var show = t.closest('[data-rshow]');
