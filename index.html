@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.11.8">
-<!-- family-dashboard 1.11.8 · 📖 Reading: ✍️ My Summary — kids write the main idea in 1–2 sentences, Check My Summary compares it with the passage's key points (✅ what they caught, 💡 what to add), and a 👀 Sample Summary is there when they want a model -->
+<meta name="app-version" content="1.11.9">
+<!-- family-dashboard 1.11.9 · 📖 Reading: removed the 🔊 Read to me (text-to-speech) button from the reading card (2026-12-02 request); the 🔊 buttons on the word cards stay -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1086,8 +1086,6 @@ main{padding-top:2px}
 .reading-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .reading-genre{font-size:11.5px;font-weight:700;color:#3F6B4C;background:#F1FAF4;border:1.5px solid #CFE8D6;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .reading-grade{font-size:11px;font-weight:700;color:#4F6C96;background:#EBF2FC;border:1px solid #D7E5F8;border-radius:999px;padding:3px 9px;white-space:nowrap}
-.reading-say{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 12px;border-radius:12px;border:2px solid #E7E0F2;background:#FFFCF4;font-family:var(--font-title);font-size:13px;color:#5C4A3D;box-shadow:0 2px 0 #EFE7DA}
-.reading-say:active{transform:translateY(2px);box-shadow:none}
 .reading-title{font-family:var(--font-title);font-size:19px;font-weight:400;line-height:1.3;color:#4A3D33;margin:2px 0 8px;letter-spacing:-.2px}
 .reading-passage{font-size:14.5px;line-height:1.72;color:#4A3D33;margin:0;white-space:pre-line}
 .reading-note{font-size:11.5px;color:var(--ink-soft);line-height:1.5;margin:9px 0 0}
@@ -4426,7 +4424,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.11.8</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.11.9</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -6362,11 +6360,6 @@ function endDot(text){
   var t = String(text || '').trim();
   return /[.!?"”’]$/.test(t) ? '' : '.';
 }
-function readingSpeak(){
-  var r = vocabReadingFor(vocab.kid);
-  if(!r) return;
-  vocabSay((r.title ? r.title + '. ' : '') + r.passage);
-}
 /* ---------- ✍️ My Summary — 아이가 쓴 핵심 내용을 지문의 keyPoints 와 비교해요 ----------
    reading[kid] = { …, keyPoints:[{label, hint, keywords:[…]}], sampleSummary }
    아이가 쓴 글은 Firebase에 올리지 않고 이 기기의 localStorage 에만 잠깐 남겨 둬요
@@ -6587,7 +6580,6 @@ function renderReading(){
     '<div class="reading-head">' +
       (r.genre ? '<span class="reading-genre">' + esc(r.genre) + '</span>' : '') +
       '<span class="reading-grade">' + esc(vocab.kid) + (vocab.kid === 'Luna' ? ' · 2nd grade' : ' · 4th grade') + '</span>' +
-      '<button class="reading-say" type="button" data-rsay="1" aria-label="Read the passage aloud"><span aria-hidden="true">🔊</span> Read to me</button>' +
     '</div>' +
     (r.title ? '<h3 class="reading-title">' + esc(r.title) + '</h3>' : '') +
     '<p class="reading-passage">' + esc(r.passage) + '</p>' +
@@ -6982,8 +6974,6 @@ function bindEvents(){
   $('#vocabReading').addEventListener('click', function(e){
     var t = e.target.closest ? e.target : null;
     if(!t) return;
-    var say = t.closest('[data-rsay]');
-    if(say){ readingSpeak(); return; }
     var pick = t.closest('[data-rpick]');
     if(pick){
       var parts = String(pick.getAttribute('data-rpick') || '').split('-');
