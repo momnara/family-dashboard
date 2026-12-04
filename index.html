@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.11.9">
-<!-- family-dashboard 1.11.9 · 📖 Reading: removed the 🔊 Read to me (text-to-speech) button from the reading card (2026-12-02 request); the 🔊 buttons on the word cards stay -->
+<meta name="app-version" content="1.12.0">
+<!-- family-dashboard 1.12.0 · 🐝 Spelling Bee mode in 📚 Vocab: 10 challenge words per kid, native-speaker MP3 audio (audioUrl) with TTS fallback, masked example sentence, hint, and a 10-word result card (2026-12-04 request) -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1154,6 +1154,52 @@ main{padding-top:2px}
 .sfb-model b{display:block;font-family:var(--font-title);font-weight:400;font-size:12px;margin:0 0 2px}
 .sfb-tip{margin:7px 0 0;font-size:12px;color:var(--ink-soft)}
 
+/* ---------- 🐝 Spelling Bee ---------- */
+.spell-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 9px}
+.spell-progress{font-family:var(--font-title);font-size:13px;color:#8A6530;background:#FFF4D9;border:1.5px solid #F0D9AE;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.spell-score{margin-left:auto;font-family:var(--font-title);font-size:13px;color:#3F7352;background:#EFF9F2;border:1.5px solid #CFE8D6;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.spell-track{height:9px;border-radius:999px;background:#FFF1CE;overflow:hidden;margin:0 0 14px}
+.spell-track-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#FFD98A,#F7B8C8);transition:width .25s ease}
+.spell-card{border:2px solid #F0E3C8;border-radius:20px;background:linear-gradient(170deg,#FFFDF6,#FFF9ED);padding:15px 14px 16px;box-shadow:0 2px 0 rgba(240,227,200,.75)}
+.spell-lead{font-size:12px;color:#8A6530;margin:0 0 10px;text-align:center;line-height:1.5}
+.spell-audio{display:flex;gap:8px;margin:0 0 13px}
+.spell-audio .btn{flex:1 1 auto;min-height:52px;font-size:16px}
+.spell-meta{font-size:12px;font-weight:700;color:#4F6C96;background:#EBF2FC;border:1px solid #D7E5F8;border-radius:999px;padding:3px 10px;display:inline-block;margin:0 0 8px}
+.spell-meaning{font-size:15.5px;line-height:1.55;color:#4A3D33;margin:0 0 10px;font-family:var(--font-title);font-weight:400}
+.spell-sub{display:block;font-size:10.5px;font-weight:700;color:#8A6D2F;text-transform:uppercase;letter-spacing:.05em;margin:0 0 3px}
+.spell-ex{font-size:14.5px;line-height:1.6;color:#5C4A3D;margin:0 0 3px}
+.spell-exko{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:0 0 12px}
+.spell-hint{margin:0 0 12px;padding:9px 11px;border-radius:12px;background:#FFFBF0;border:1.5px dashed #E8D49C;color:#7A6435;font-size:12.5px;line-height:1.55}
+.spell-hint b{display:block;font-family:var(--font-title);font-weight:400;color:#8A6D2F;margin:0 0 2px;font-size:13px}
+.spell-inputrow{display:flex;gap:8px;margin:0}
+.spell-input{flex:1 1 auto;min-width:0;min-height:56px;border-radius:16px;border:2px solid #E9E2F5;background:#fff;padding:0 14px;font-family:var(--font-title);font-size:21px;letter-spacing:.05em;color:#4A3D33;text-transform:lowercase}
+.spell-input::placeholder{letter-spacing:0;font-size:15px;color:#B3A8C4}
+.spell-input:focus{outline:none;border-color:#B6A4E6;box-shadow:0 0 0 3px #F3ECFF}
+.spell-input:disabled{background:#F7F4FB;color:#7A6A5F}
+.spell-check{flex:0 0 auto;min-width:92px;min-height:56px;border-radius:16px;font-size:16px}
+.spell-fb{margin:11px 0 0;border-radius:14px;padding:10px 13px;font-size:13.5px;line-height:1.55}
+.spell-fb.good{background:#F2FBF4;border:1.5px solid #CFE8D6;color:#3F6B4C}
+.spell-fb.bad{background:#FFF5F7;border:1.5px solid #F3CDD6;color:#8E4A5C}
+.spell-fb .sfb-t{font-family:var(--font-title);font-weight:400;font-size:15px;display:block}
+.spell-fb .sfb-letters{display:block;margin-top:4px;font-family:var(--font-title);font-size:18px;letter-spacing:.16em;color:#3F7352}
+.spell-fb .sfb-note{display:block;margin-top:3px;font-size:12.5px}
+.spell-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.spell-actions .btn{flex:1 1 auto}
+.spell-done{text-align:center;border-radius:20px;padding:20px 12px 16px;background:linear-gradient(170deg,#FFFDF6,#F4FAFF);border:2px solid #E4EEF9}
+.spell-done .sd-emoji{font-size:42px;line-height:1}
+.spell-done .sd-score{font-family:var(--font-title);font-size:36px;color:#4A3D33;margin:8px 0 0}
+.spell-done .sd-sub{font-size:13px;color:var(--ink-soft);line-height:1.55;margin:4px 0 0}
+.spell-list{margin:14px 0 0;text-align:left;border-top:1.5px dashed #E8DCC6;padding-top:12px}
+.spell-list ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.spell-list li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.4;color:#5C4A3D;background:#FFFCF4;border:1.5px solid #F1E6D4;border-radius:12px;padding:6px 8px 6px 10px}
+.spell-list li.ok{background:#F8FDF9;border-color:#D8EFDF}
+.spell-list li .sl-mark{flex:0 0 auto;font-size:15px;line-height:1}
+.spell-list li b{font-family:var(--font-title);font-weight:400;font-size:15.5px;letter-spacing:.04em;color:#4A3D33;word-break:break-word}
+.spell-list li .sl-typed{margin-left:auto;font-size:11.5px;color:#A4566A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}
+.spell-list li .sl-say{flex:0 0 auto;width:36px;height:36px;border-radius:11px;border:1.5px solid #E3D6F2;background:#fff;color:#6A5A8C;display:grid;place-items:center;font-size:15px}
+.spell-list li .sl-say:active{transform:translateY(1px)}
+.spell-result-actions{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+
 /* ---------- responsive ---------- */
 @media (min-width:720px){
   .wrap{padding:0 22px}
@@ -1179,6 +1225,9 @@ main{padding-top:2px}
   .tabs{gap:4px;padding:5px;border-radius:18px}
   .tab{flex:1 1 calc(22% - 4px);min-height:40px;padding:0 4px;font-size:12.5px;border-radius:12px;gap:4px}
   .tab .ico{font-size:15px}
+  /* 📚 Vocab: Study · Quiz · Reading · Spelling Bee — 네 개라서 두 줄로 접어요 */
+  .vocab-modes{flex-wrap:wrap;gap:4px}
+  .vocab-mode{flex:1 1 calc(50% - 4px);font-size:13px;min-height:42px;gap:4px}
 }
 @media (max-width:380px){
   .brand h1{font-size:18px}
@@ -1321,7 +1370,7 @@ main{padding-top:2px}
     <section class="panel" id="panel-vocab" aria-label="Daily vocabulary">
       <div class="card vocab-card">
         <h2><span class="h2-emoji" aria-hidden="true">📚</span>Vocabulary</h2>
-        <p class="card-sub">20 new words every day at 12:00 PM. Study them as cards, then take the 20-question quiz — or tap ◀ ▶ to review a past day.</p>
+        <p class="card-sub">20 new words every day at 12:00 PM. Study them as cards, take the 20-question quiz, read the passage — or try the 🐝 Spelling Bee with 10 challenge words.</p>
 
         <div class="vocab-top">
           <div class="vocab-kids" id="vocabKids" role="group" aria-label="Choose a kid"></div>
@@ -1342,10 +1391,11 @@ main{padding-top:2px}
         </div>
         <p class="vocab-histhint" id="vocabHistHint" hidden></p>
 
-        <div class="vocab-modes" id="vocabModes" role="group" aria-label="Study, quiz or reading">
+        <div class="vocab-modes" id="vocabModes" role="group" aria-label="Study, quiz, reading or spelling bee">
           <button class="vocab-mode" type="button" data-vmode="study" aria-pressed="true"><span aria-hidden="true">📖</span> Study</button>
           <button class="vocab-mode" type="button" data-vmode="quiz" aria-pressed="false"><span aria-hidden="true">📝</span> Quiz</button>
           <button class="vocab-mode" type="button" data-vmode="reading" aria-pressed="false"><span aria-hidden="true">📖</span> Reading</button>
+          <button class="vocab-mode" type="button" data-vmode="spellingbee" aria-pressed="false"><span aria-hidden="true">🐝</span> Spelling Bee</button>
         </div>
 
         <div id="vocabStudy">
@@ -1380,6 +1430,10 @@ main{padding-top:2px}
 
         <div id="vocabReading" hidden>
           <div id="readingBody"></div>
+        </div>
+
+        <div id="vocabSpelling" hidden>
+          <div id="spellingBody"></div>
         </div>
 
         <p class="vocab-foot" id="vocabFoot">Stella · Wordly Wise 4 (Grade 4) · Luna · Grade 2</p>
@@ -2528,7 +2582,7 @@ function onRemoteValue(snap){
 
 function sharedSignature(st){
   try{
-    return JSON.stringify([st.allowance, st.missions, st.todos, st.stamps, st.schedule, st.dailyTodo, st.dailyDone, st.calendarEvents, st.prepTodo, st.chat.messages, st.memos, st.timer, st.alarm, (st.vocab && st.vocab.date) || '', num(st.vocab && st.vocab.updatedAt, 0), (st.vocab && st.vocab.stella) ? st.vocab.stella.length : 0, (st.vocab && st.vocab.luna) ? st.vocab.luna.length : 0]);
+    return JSON.stringify([st.allowance, st.missions, st.todos, st.stamps, st.schedule, st.dailyTodo, st.dailyDone, st.calendarEvents, st.prepTodo, st.chat.messages, st.memos, st.timer, st.alarm, (st.vocab && st.vocab.date) || '', num(st.vocab && st.vocab.updatedAt, 0), (st.vocab && st.vocab.stella) ? st.vocab.stella.length : 0, (st.vocab && st.vocab.luna) ? st.vocab.luna.length : 0, (st.vocab && st.vocab.spellingBee && st.vocab.spellingBee.stella) ? st.vocab.spellingBee.stella.length : 0, (st.vocab && st.vocab.spellingBee && st.vocab.spellingBee.luna) ? st.vocab.spellingBee.luna.length : 0]);
   }catch(e){ return ''; }
 }
 
@@ -4424,7 +4478,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.11.9</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.0</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -5339,22 +5393,64 @@ function vocabToList(raw){
   });
   return out.slice(0, 30);
 }
+/* ---------- 🐝 스펠링 비 단어 ----------
+   한 개: { word, pos, posKo, meaning, example, exampleKo, audioUrl, origin }
+   audioUrl = 원어민 사전 발음 MP3 (없거나 재생 실패하면 TTS 로 넘어가요) */
+function vocabSpellWord(x){
+  if(!isObject(x)) return null;
+  var word = String(x.word == null ? '' : x.word).trim().slice(0, 40);
+  if(!word) return null;
+  return {
+    word: word,
+    pos: String(x.pos || '').trim().slice(0, 16),
+    posKo: String(x.posKo || '').trim().slice(0, 16),
+    meaning: String(x.meaning || '').trim().slice(0, 160),
+    example: String(x.example || '').trim().slice(0, 240),
+    exampleKo: String(x.exampleKo || '').trim().slice(0, 240),
+    audioUrl: String(x.audioUrl || '').trim().slice(0, 300),
+    origin: String(x.origin || '').trim().slice(0, 160)
+  };
+}
+function vocabSpellList(raw){
+  var arr = Array.isArray(raw)
+    ? raw
+    : (isObject(raw) ? Object.keys(raw).sort(function(a, b){ return num(a, 0) - num(b, 0); }).map(function(k){ return raw[k]; }) : []);
+  var out = [];
+  arr.forEach(function(x){
+    var w = vocabSpellWord(x);
+    if(w) out.push(w);
+  });
+  return out.slice(0, 20);
+}
+function vocabSpellAll(raw){
+  if(!isObject(raw)) return null;
+  var s = vocabSpellList(raw.stella), l = vocabSpellList(raw.luna);
+  if(!s.length && !l.length) return null;
+  return { stella: s, luna: l };
+}
 function normalizeVocab(raw, fallback){
   var src = isObject(raw) ? raw : null;
   var date = (src && /^\d{4}-\d{2}-\d{2}$/.test(String(src.date || ''))) ? String(src.date) : '';
   var stella = vocabToList(src ? src.stella : null);
   var luna = vocabToList(src ? src.luna : null);
+  /* 🐝 Spelling Bee — 이 모드를 모르는 예전 기기가 같은 날짜를 통째로 다시 써도
+     이 기기에 있던 도전 단어는 지워지지 않게 같은 날짜일 때만 지켜요 */
+  var bee = vocabSpellAll(src ? src.spellingBee : null);
+  if(!bee && isObject(fallback) && String(fallback.date || '') === date){
+    bee = vocabSpellAll(fallback.spellingBee);
+  }
   if(!date && !stella.length && !luna.length && isObject(fallback)){
     return {
       date: /^\d{4}-\d{2}-\d{2}$/.test(String(fallback.date || '')) ? String(fallback.date) : '',
       updatedAt: num(fallback.updatedAt, 0),
       stella: Array.isArray(fallback.stella) ? fallback.stella : [],
       luna: Array.isArray(fallback.luna) ? fallback.luna : [],
-      reading: vocabReadingAll(fallback.reading)
+      reading: vocabReadingAll(fallback.reading),
+      spellingBee: vocabSpellAll(fallback.spellingBee)
     };
   }
   return { date: date, updatedAt: Math.round(num(src && src.updatedAt, 0)), stella: stella, luna: luna,
-    reading: vocabReadingAll(src ? src.reading : null) };
+    reading: vocabReadingAll(src ? src.reading : null), spellingBee: bee };
 }
 function vocabPayload(){
   var v = (state && state.vocab) || {};
@@ -5366,6 +5462,8 @@ function vocabPayload(){
   };
   /* 📖 리딩 지문도 함께 보낸요 — 다른 기기의 저장(push)이 지문을 지우지 않도록요 */
   if(isObject(v.reading)) out.reading = v.reading;
+  /* 🐝 스펠링 비 도전 단어도 같은 이유로 함께 보냅니다 */
+  if(isObject(v.spellingBee)) out.spellingBee = v.spellingBee;
   return out;
 }
 function vocabRootUrl(){
@@ -5596,15 +5694,17 @@ function vocabReloadDay(){
 function vocabSpeechOk(){
   return !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
 }
-function vocabSay(text){
+function vocabSay(text, opts){
   var w = String(text || '').trim();
   if(!w) return;
   if(!vocabSpeechOk()){ toast('This browser cannot read words aloud'); return; }
+  /* opts.rate — 🐝 Spelling Bee 의 🐢 Slow 처럼 더 느리게 읽어 달라고 할 때만 바뀌어요 */
+  var rate = num(opts && opts.rate, 0) || 0.85;
   try{
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(w);
     u.lang = 'en-US';
-    u.rate = 0.85;
+    u.rate = rate;
     u.pitch = 1;
     window.speechSynthesis.speak(u);
   }catch(e){
@@ -5625,7 +5725,7 @@ function vocabLoad(opts){
     vocab.error = '';
     if(!isObject(json)) return;
     var cur = (state && state.vocab) || { date: '', updatedAt: 0, stella: [], luna: [] };
-    var next = normalizeVocab(json, null);
+    var next = normalizeVocab(json, cur);
     if(!next.date && !next.stella.length && !next.luna.length) return;
     var newer = (next.date > String(cur.date || '')) ||
       (next.date === String(cur.date || '') && num(next.updatedAt, 0) > num(cur.updatedAt, 0)) ||
@@ -5682,7 +5782,7 @@ function renderVocab(){
   if(vocab.kid !== 'Stella' && vocab.kid !== 'Luna'){
     vocab.kid = (state && state.ui && state.ui.kid === 'Luna') ? 'Luna' : 'Stella';
   }
-  if(vocab.tab !== 'quiz' && vocab.tab !== 'reading') vocab.tab = 'study';
+  if(vocab.tab !== 'quiz' && vocab.tab !== 'reading' && vocab.tab !== 'spellingbee') vocab.tab = 'study';
   var kidsBox = document.getElementById('vocabKids');
   if(kidsBox){
     kidsBox.innerHTML = [['Stella', '4th grade'], ['Luna', '2nd grade']].map(function(k){
@@ -5701,9 +5801,17 @@ function renderVocab(){
   if(dateSr) dateSr.textContent = dayBusy ? 'Loading…' : vocabDateText();
   var countEl = document.getElementById('vocabCount');
   if(countEl){
+    var beeN = 0;
+    if(vocab.tab === 'spellingbee'){
+      var vv = vocabViewVocab() || {};
+      var bb = isObject(vv.spellingBee) ? (vocab.kid === 'Luna' ? vv.spellingBee.luna : vv.spellingBee.stella) : null;
+      beeN = Array.isArray(bb) ? bb.length : 0;
+    }
     countEl.textContent = dayBusy
       ? 'Loading…'
-      : list.length + (list.length === 1 ? ' word' : ' words');
+      : (vocab.tab === 'spellingbee'
+        ? beeN + ' bee words'
+        : list.length + (list.length === 1 ? ' word' : ' words'));
   }
   /* 📖 Study ↔ 📝 Quiz — 아이별로 따로 연습해요 */
   var modes = document.getElementById('vocabModes');
@@ -5716,9 +5824,11 @@ function renderVocab(){
   var study = document.getElementById('vocabStudy');
   var quiz = document.getElementById('vocabQuiz');
   var read = document.getElementById('vocabReading');
+  var spellBox = document.getElementById('vocabSpelling');
   if(study) study.hidden = vocab.tab !== 'study';
   if(quiz) quiz.hidden = vocab.tab !== 'quiz';
   if(read) read.hidden = vocab.tab !== 'reading';
+  if(spellBox) spellBox.hidden = vocab.tab !== 'spellingbee';
   var hide = document.getElementById('vocabHide');
   if(hide){
     hide.setAttribute('aria-pressed', vocab.mode ? 'true' : 'false');
@@ -5758,6 +5868,10 @@ function renderVocab(){
   }
   if(vocab.tab === 'reading'){
     renderReading();
+    return;
+  }
+  if(vocab.tab === 'spellingbee'){
+    renderSpelling();
     return;
   }
   if(dayBusy || dayFail){
@@ -6213,6 +6327,354 @@ function renderQuiz(){
   }
 }
 /* 퀴즈는 화면 안에서만 도는 연습이라 저장하지 않아요 — 다른 기기·새로고침에 영향 없음 */
+
+/* ---------- 🐝 Spelling Bee — hear the word, then spell it ----------
+   Firebase: familyDashboard/v1/vocab.spellingBee = { stella:[10], luna:[10] }
+   한 개: { word, pos, posKo, meaning, example, exampleKo, audioUrl, origin }
+   - 정답 철자는 화면에 절대 보이지 않아요 — 예문 속 정답 단어(파생형까지)는 _____ 로 가려요.
+   - 🔊 Hear Word / 🐢 Slow 는 원어민 MP3(audioUrl)를 먼저 재생하고, 없거나 실패하면
+     기존 vocabSay(Web Speech, en-US)로 넘어가요.
+   - 진행도·점수는 이 기기의 localStorage 에만 남겨요 (vocab_spelling_<date>_<kid>).
+     Firebase 의 다른 값(todos·allowance·vocab)은 건드리지 않아요. */
+var spell = { sig: '', i: 0, typed: '', results: [], checked: false, answer: false,
+  hint: false, attempts: 0, done: false, msg: '', auto: 0 };
+var spellAudioEl = null;
+
+function spellList(kid){
+  var v = vocabViewVocab() || {};
+  if(!isObject(v.spellingBee)) return [];
+  var l = kid === 'Luna' ? v.spellingBee.luna : v.spellingBee.stella;
+  return Array.isArray(l) ? l : [];
+}
+function spellCur(){
+  var list = spellList(vocab.kid);
+  return list[spell.i] || null;
+}
+function spellSig(){
+  var v = vocabViewVocab() || {};
+  return [vocab.kid, String(v.date || ''), String(vocab.sel || ''), spellList(vocab.kid).length].join('|');
+}
+function spellStoreKey(){
+  var v = vocabViewVocab() || {};
+  var d = String(vocab.sel || '') || String(v.date || '');
+  return 'vocab_spelling_' + (d || 'today') + '_' + String(vocab.kid || 'Stella').toLowerCase();
+}
+function spellReset(){
+  if(spell.auto){ clearTimeout(spell.auto); spell.auto = 0; }
+  spell.i = 0; spell.typed = ''; spell.results = []; spell.checked = false;
+  spell.answer = false; spell.hint = false; spell.attempts = 0; spell.done = false; spell.msg = '';
+}
+function spellSave(){
+  try{
+    localStorage.setItem(spellStoreKey(), JSON.stringify({
+      i: spell.i, typed: spell.typed, results: spell.results, checked: spell.checked,
+      answer: spell.answer, hint: spell.hint, attempts: spell.attempts, done: spell.done, msg: spell.msg
+    }));
+  }catch(e){}
+}
+/* 이 기기에 남아 있던 진행도를 다시 불러와요 — 탭을 오가도 이어서 풀 수 있게요 */
+function spellLoad(n){
+  var count = Math.max(1, Math.round(num(n, 10)));
+  spellReset();
+  var raw = '';
+  try{ raw = localStorage.getItem(spellStoreKey()) || ''; }catch(e){}
+  if(!raw) return;
+  try{
+    var o = JSON.parse(raw);
+    if(!isObject(o)) return;
+    var res = [];
+    (Array.isArray(o.results) ? o.results : []).slice(0, count).forEach(function(r){
+      res.push(isObject(r) ? { ok: !!r.ok, typed: String(r.typed || '').slice(0, 40) } : null);
+    });
+    while(res.length < count) res.push(null);
+    var i = Math.round(num(o.i, 0));
+    if(i < 0 || i >= count) i = 0;
+    spell.i = i; spell.results = res;
+    spell.typed = String(o.typed || '').slice(0, 40);
+    spell.checked = !!o.checked; spell.answer = !!o.answer; spell.hint = !!o.hint;
+    spell.attempts = Math.round(num(o.attempts, 0));
+    spell.msg = String(o.msg || '').slice(0, 120);
+    var done = !!o.done;
+    if(done){
+      var answered = res.filter(function(r){ return !!r; }).length;
+      spell.done = answered >= count;
+    }
+  }catch(e){}
+}
+/* 예문 속 정답 단어를 _____ 로 — 단순형·과거형·복수형 등 파생형까지 가려요 */
+function spellEscRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function spellMask(example, word){
+  var text = String(example || '');
+  var w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+  if(!w) return text;
+  var forms = {};
+  function add(f){ if(f && f.length > 1 && f !== w) forms[f] = 1; }
+  add(w + 's'); add(w + 'es'); add(w + 'ed'); add(w + 'd'); add(w + 'ing');
+  add(w + 'ly'); add(w + 'ness'); add(w + 'ment'); add(w + 'er'); add(w + 'est'); add(w + 'ful');
+  if(/e$/.test(w)){ add(w.slice(0, -1) + 'ing'); add(w.slice(0, -1) + 'ed'); }
+  if(/y$/.test(w)){ add(w.slice(0, -1) + 'ies'); add(w.slice(0, -1) + 'ied'); add(w.slice(0, -1) + 'ily'); }
+  var last = w.slice(-1);
+  if(/[bdgklmnprt]/.test(last)){ add(w + last + 'ed'); add(w + last + 'ing'); }
+  Object.keys(forms).sort(function(a, b){ return b.length - a.length; }).forEach(function(f){
+    text = text.replace(new RegExp('\\b' + spellEscRe(f) + '\\b', 'gi'), '_____');
+  });
+  text = text.replace(new RegExp('\\b' + spellEscRe(w) + '\\b', 'gi'), '_____');
+  /* 남은 파생형까지 확실히 (예: extraordinary → extraordinarily) */
+  text = text.replace(new RegExp('\\b' + spellEscRe(w) + '[a-z]*\\b', 'gi'), '_____');
+  return text;
+}
+function spellStopAudio(){
+  if(spellAudioEl){
+    try{ spellAudioEl.pause(); }catch(e){}
+    spellAudioEl = null;
+  }
+}
+function spellSayFallback(text, slow){
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+  vocabSay(text, { rate: slow ? 0.6 : 0.85 });
+}
+/* 🔉 원어민 MP3 우선 — 실패하면 TTS. 🐢 Slow 는 같은 소리를 0.72배로 천천히 */
+function spellPlay(item, slow){
+  var text = item ? String(item.word || '') : '';
+  var url = item ? String(item.audioUrl || '') : '';
+  if(!text) return;
+  spellStopAudio();
+  var rate = slow ? 0.72 : 1;
+  var fell = false;
+  function fallback(){ if(fell) return; fell = true; spellSayFallback(text, slow); }
+  if(!url){ fallback(); return; }
+  try{
+    var a = new Audio();
+    a.preload = 'auto';
+    a.src = url;
+    try{ a.preservesPitch = true; a.webkitPreservesPitch = true; }catch(e){}
+    a.playbackRate = rate;
+    a.addEventListener('error', fallback);
+    a.addEventListener('playing', function(){ try{ a.playbackRate = rate; }catch(e){} }, { once: true });
+    spellAudioEl = a;
+    var pr = a.play();
+    if(pr && pr.catch) pr.catch(fallback);
+  }catch(e){ fallback(); }
+}
+/* 정답·오답 효과음 — 대시보드의 기존 오디오 컨텍스트(tone)를 그대로 써요 */
+function spellChime(ok){
+  if(ok){
+    tone(880, 0, 0.14, 0.14, 'sine');
+    tone(1174.7, 0.12, 0.20, 0.13, 'sine');
+  } else {
+    tone(392, 0, 0.18, 0.12, 'triangle');
+    tone(311.1, 0.14, 0.22, 0.11, 'triangle');
+  }
+}
+function spellPraise(kid){
+  var lines = kid === 'Luna'
+    ? ['Yes! You got it! 🌟', 'Perfect spelling! 🎉', 'Great listening! 💛', 'Super spelling! ⭐']
+    : ['Perfect spelling! 🌟', 'Exactly right! 🎉', 'Nicely done! 💛', 'That is how it is spelled! ⭐'];
+  return lines[Math.floor(Math.random() * lines.length)];
+}
+function spellScore(){
+  var n = 0;
+  spell.results.forEach(function(r){ if(r && r.ok) n++; });
+  return n;
+}
+function spellHintHTML(item){
+  if(!item) return '';
+  var w = String(item.word || '');
+  var bits = [w.length + ' letters', 'starts with “' + w.charAt(0) + '”'];
+  return '<div class="spell-hint" id="spellHintBox"><b>💡 Hint</b>' + esc(bits.join(' · ')) +
+    (item.origin ? '<br>' + esc(item.origin) : '') + '</div>';
+}
+function spellFbHTML(item){
+  if(spell.answer){
+    return '<div class="spell-fb bad" id="spellFeedback"><span class="sfb-t">The answer is</span>' +
+      '<span class="sfb-letters">' + esc(String(item.word).split('').join(' ')) + '</span>' +
+      '<span class="sfb-note">' + esc(item.word) + ' — say it in your head, then try the next word.</span></div>';
+  }
+  if(!spell.checked) return '<div class="spell-fb" id="spellFeedback"></div>';
+  if(spell.results[spell.i] && spell.results[spell.i].ok){
+    return '<div class="spell-fb good" id="spellFeedback"><span class="sfb-t">' + esc(spell.msg || 'Correct!') + '</span>' +
+      '<span class="sfb-letters">' + esc(String(item.word).split('').join(' ')) + '</span></div>';
+  }
+  var typed = String(spell.typed || '');
+  var note = '';
+  if(typed){
+    var n = typed.replace(/[^a-zA-Z]/g, '').length;
+    note = (n !== String(item.word).length)
+      ? 'You wrote ' + n + ' letter' + (n === 1 ? '' : 's') + '. The word has ' + String(item.word).length + '.'
+      : 'Same number of letters — you are close! Check each letter.';
+  }
+  if(spell.attempts >= 2) note += (note ? ' ' : '') + 'It starts with “' + String(item.word).charAt(0) + '”.';
+  return '<div class="spell-fb bad" id="spellFeedback"><span class="sfb-t">Not quite — try again.</span>' +
+    '<span class="sfb-note">' + esc(note || 'Listen once more and check the letters.') + '</span></div>';
+}
+function spellPlayHTML(list){
+  var item = list[spell.i];
+  var total = list.length;
+  var okNow = !!(spell.results[spell.i] && spell.results[spell.i].ok);
+  var last = spell.i >= total - 1;
+  var doneN = spell.results.filter(function(r){ return !!r; }).length;
+  var pct = Math.round(doneN / total * 100);
+  var meta = [item.pos, item.posKo].filter(function(x){ return !!x; }).join(' · ');
+  var locked = okNow || spell.answer;
+  return '<div class="spell-head">' +
+      '<span class="spell-progress">' + (spell.i + 1) + ' / ' + total + '</span>' +
+      '<span class="spell-score">' + spellScore() + ' ✓</span>' +
+    '</div>' +
+    '<div class="spell-track"><span class="spell-track-fill" style="width:' + pct + '%"></span></div>' +
+    '<div class="spell-card">' +
+      '<p class="spell-lead">Listen to the word, then type its spelling.</p>' +
+      '<div class="spell-audio">' +
+        '<button class="btn primary" type="button" data-spellplay="1"><span aria-hidden="true">🔊</span> Hear Word</button>' +
+        '<button class="btn ghost" type="button" data-spellslow="1"><span aria-hidden="true">🐢</span> Slow</button>' +
+      '</div>' +
+      (meta ? '<span class="spell-meta">' + esc(meta) + '</span>' : '') +
+      '<p class="spell-meaning">' + esc(item.meaning) + '</p>' +
+      '<span class="spell-sub">Example sentence</span>' +
+      '<p class="spell-ex">“' + esc(spellMask(item.example, item.word)) + '”</p>' +
+      (item.exampleKo ? '<p class="spell-exko">' + esc(spellMask(item.exampleKo, item.word)) + '</p>' : '') +
+      (spell.hint ? spellHintHTML(item) : '') +
+      '<form class="spell-inputrow" id="spellForm" autocomplete="off" novalidate>' +
+        '<input class="spell-input" id="spellInput" type="text" name="spell" maxlength="40"' +
+          ' placeholder="Type the word" aria-label="Type the spelling" enterkeyhint="done"' +
+          ' autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"' +
+          (locked ? ' disabled' : '') + '>' +
+        '<button class="btn primary spell-check" type="submit" data-spellcheck="1"' + (locked ? ' disabled' : '') + '>Check</button>' +
+      '</form>' +
+      spellFbHTML(item) +
+      '<div class="spell-actions">' +
+        '<button class="btn ghost" type="button" data-spellhint="1" aria-pressed="' + (spell.hint ? 'true' : 'false') + '"><span aria-hidden="true">💡</span> Hint</button>' +
+        ((!okNow && !spell.answer) ? '<button class="btn ghost" type="button" data-spellshow="1"><span aria-hidden="true">👀</span> Show Answer</button>' : '') +
+        ((okNow || spell.answer) ? '<button class="btn ' + (okNow ? 'mint' : 'primary') + '" type="button" data-spellnext="1">' +
+          (last ? 'See my score' : 'Next') + ' <span aria-hidden="true">→</span></button>' : '') +
+      '</div>' +
+    '</div>';
+}
+function spellResultHTML(list){
+  var total = list.length;
+  var right = spellScore();
+  var kid = vocab.kid === 'Luna' ? 'Luna' : 'Stella';
+  var emoji = right === total ? '🏆' : (right >= total * 0.7 ? '🌟' : '💛');
+  var sub = right === total
+    ? 'Perfect! Every single word you heard was spelled right.'
+    : (right >= total * 0.7
+      ? 'Great work! Listen to the ones you missed once more.'
+      : 'Good try! Listen to each word again, then play once more.');
+  var rows = list.map(function(item, i){
+    var r = spell.results[i];
+    var ok = !!(r && r.ok);
+    return '<li class="' + (ok ? 'ok' : '') + '">' +
+      '<span class="sl-mark" aria-hidden="true">' + (ok ? '✅' : '❌') + '</span>' +
+      '<b>' + esc(item.word) + '</b>' +
+      (ok ? '' : '<span class="sl-typed">you wrote: ' + esc(r && r.typed ? r.typed : '—') + '</span>') +
+      '<button class="sl-say" type="button" data-spellword="' + i + '" aria-label="Hear ' + esc(item.word) + ' again"><span aria-hidden="true">🔊</span></button>' +
+      '</li>';
+  }).join('');
+  return '<div class="spell-done">' +
+      '<div class="sd-emoji" aria-hidden="true">' + emoji + '</div>' +
+      '<div class="sd-score">' + right + ' / ' + total + '</div>' +
+      '<p class="sd-sub">' + esc(kid) + ' — ' + esc(sub) + '</p>' +
+    '</div>' +
+    '<div class="spell-list"><ul>' + rows + '</ul></div>' +
+    '<div class="spell-result-actions">' +
+      '<button class="btn primary" type="button" data-spellagain="1"><span aria-hidden="true">🔄</span> Play Again</button>' +
+    '</div>';
+}
+function renderSpelling(){
+  var box = document.getElementById('spellingBody');
+  if(!box) return;
+  var busy = !!(vocab.viewLoading && vocab.viewLoading === vocab.sel);
+  var fail = !busy && !!(vocab.viewError && vocab.viewError === vocab.sel);
+  if(busy || fail){ box.innerHTML = vocabDayMsgHTML(busy, fail); return; }
+  var list = spellList(vocab.kid);
+  if(spell.sig !== spellSig()){ spell.sig = spellSig(); spellLoad(list.length || 10); }
+  if(!list.length){
+    var live = String(vocab.sel || '') === String((state && state.vocab && state.vocab.date) || '');
+    box.innerHTML = '<div class="empty vocab-empty"><span class="em" aria-hidden="true">🐝</span>' +
+      (live ? 'The spelling bee words for today are not here yet.<br>New words come every day at 12:00 PM.'
+            : 'No spelling bee words were saved for ' + esc(vocab.kid) + ' on this day.') + '</div>';
+    return;
+  }
+  if(spell.i >= list.length) spell.i = list.length - 1;
+  var hadFocus = !!(document.activeElement && document.activeElement.id === 'spellInput');
+  box.innerHTML = spell.done ? spellResultHTML(list) : spellPlayHTML(list);
+  if(!spell.done){
+    var inp = document.getElementById('spellInput');
+    if(inp){
+      inp.value = spell.typed || '';
+      if(hadFocus && !inp.disabled){ try{ inp.focus(); }catch(e){} }
+    }
+  }
+}
+/* ✍️ 입력 — 한 글자 칠 때마다 화면 전체를 다시 그리면 커서가 튀어서 안내 문구만 지워요 */
+function spellInput(el){
+  spell.typed = String((el && el.value) || '').slice(0, 40);
+  if(spell.checked && !spell.answer && !(spell.results[spell.i] && spell.results[spell.i].ok)){
+    spell.checked = false;
+    var fb = document.getElementById('spellFeedback');
+    if(fb){ fb.className = 'spell-fb'; fb.innerHTML = ''; }
+  }
+  spellSave();
+}
+function spellCheck(){
+  var item = spellCur();
+  if(!item || spell.answer || spell.done) return;
+  if(spell.results[spell.i] && spell.results[spell.i].ok) return;
+  var el = document.getElementById('spellInput');
+  var typed = String(el ? el.value : spell.typed || '').trim().slice(0, 40);
+  spell.typed = typed;
+  if(!typed.replace(/[^a-zA-Z]/g, '')){ toast('Type the word first ✍️'); return; }
+  var want = String(item.word || '').toLowerCase().replace(/[^a-z]/g, '');
+  var got = typed.toLowerCase().replace(/[^a-z]/g, '');
+  spell.attempts++;
+  if(got === want){
+    spellChime(true);
+    spell.results[spell.i] = { ok: true, typed: typed };
+    spell.checked = true;
+    spell.msg = spellPraise(vocab.kid);
+    spellSave();
+    renderSpelling();
+    if(spell.auto) clearTimeout(spell.auto);
+    spell.auto = setTimeout(function(){ spell.auto = 0; spellAdvance(); }, 1300);
+  } else {
+    spellChime(false);
+    spell.checked = true;
+    spell.msg = '';
+    spellSave();
+    renderSpelling();
+    var inp = document.getElementById('spellInput');
+    if(inp){ try{ inp.focus(); inp.select(); }catch(e){} }
+  }
+}
+function spellAdvance(){
+  var list = spellList(vocab.kid);
+  if(spell.auto){ clearTimeout(spell.auto); spell.auto = 0; }
+  if(!list.length) return;
+  if(spell.i >= list.length - 1){
+    spell.done = true;
+  } else {
+    spell.i++;
+  }
+  spell.typed = ''; spell.checked = false; spell.answer = false; spell.hint = false;
+  spell.attempts = 0; spell.msg = '';
+  spellSave();
+  renderSpelling();
+}
+function spellShowAnswer(){
+  var item = spellCur();
+  if(!item) return;
+  if(!spell.results[spell.i]) spell.results[spell.i] = { ok: false, typed: spell.typed || '' };
+  spell.answer = true;
+  spell.checked = true;
+  spellSave();
+  renderSpelling();
+}
+function spellRestart(){
+  spellReset();
+  spellSave();
+  renderSpelling();
+  var top = document.getElementById('vocabSpelling');
+  if(top && top.scrollIntoView){ try{ top.scrollIntoView({ block: 'start' }); }catch(e){} }
+}
 
 /* ---------- 📖 Reading: short passage + multiple-choice questions ----------
    Firebase: familyDashboard/v1/vocab.reading = { stella:{title,genre,passage,questions:[…]}, luna:{…} }
@@ -6930,8 +7392,12 @@ function bindEvents(){
   $('#vocabModes').addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('[data-vmode]') : null;
     if(!b) return;
-    vocab.tab = b.getAttribute('data-vmode') === 'quiz' ? 'quiz'
-      : (b.getAttribute('data-vmode') === 'reading' ? 'reading' : 'study');
+    var mode = String(b.getAttribute('data-vmode') || '');
+    vocab.tab = (mode === 'quiz' || mode === 'reading' || mode === 'spellingbee') ? mode : 'study';
+    if(vocab.tab !== 'spellingbee'){
+      if(spell.auto){ clearTimeout(spell.auto); spell.auto = 0; }
+      spellStopAudio();
+    }
     renderVocab();
   });
   $('#vocabKids').addEventListener('click', function(e){
@@ -6987,6 +7453,38 @@ function bindEvents(){
     if(t.closest('[data-rretry]')){ readingRetry(); return; }
     var show = t.closest('[data-rshow]');
     if(show){ readingShowAnswer(Number(show.getAttribute('data-rshow'))); return; }
+  });
+
+  /* 🐝 단어장 스펠링 비 */
+  $('#spellingBody').addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('[data-spellplay]')){ spellPlay(spellCur(), false); return; }
+    if(t.closest('[data-spellslow]')){ spellPlay(spellCur(), true); return; }
+    if(t.closest('[data-spellcheck]')){ spellCheck(); return; }
+    if(t.closest('[data-spellhint]')){
+      spell.hint = !spell.hint;
+      spellSave();
+      renderSpelling();
+      return;
+    }
+    if(t.closest('[data-spellshow]')){ spellShowAnswer(); return; }
+    if(t.closest('[data-spellnext]')){ spellAdvance(); return; }
+    if(t.closest('[data-spellagain]')){ spellRestart(); return; }
+    var say = t.closest('[data-spellword]');
+    if(say){
+      var sl = spellList(vocab.kid);
+      var it = sl[Number(say.getAttribute('data-spellword'))];
+      if(it) spellPlay(it, false);
+      return;
+    }
+  });
+  $('#spellingBody').addEventListener('input', function(e){
+    if(e.target && e.target.id === 'spellInput') spellInput(e.target);
+  });
+  $('#spellingBody').addEventListener('submit', function(e){
+    e.preventDefault();
+    spellCheck();
   });
 
   /* 📝 단어장 퀴즈 */
