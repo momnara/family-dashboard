@@ -1204,7 +1204,7 @@ main{padding-top:2px}
    아이패드 Safari 는 window.open 새 창을 팝업으로 막아서, 인쇄 전용 영역(#spellPrintSheet)을
    미리 두고 window.print() 만 불러요. 화면에서는 display:none, @media print 에서만 이 종이만 보여요.
    10단어를 왼쪽 1~5번 / 오른쪽 6~10번 두 열로 놓아 Letter 가로 한 장에 꼭 차게 들어가요.
-   인쇄 종이 자체를 페이지 안쪽 크기(10.2in × 7.55in)로 못 박고 넘치는 부분은 잘라서,
+   인쇄 종이 자체를 페이지 안쪽 크기(10.15in × 7.35in)로 못 박고 넘치는 부분은 잘라서,
    어떤 경우에도 두 번째 장이 생기지 않게 했어요. */
 .spell-tools{display:flex;justify-content:flex-end;margin:0 0 8px}
 .spell-sheet{display:none}
@@ -1232,10 +1232,13 @@ main{padding-top:2px}
 
 @media print{
   @page{size:letter landscape;margin:0.35in}
-  html,body{background:#fff !important;min-height:0 !important;height:auto !important;padding:0 !important;margin:0 !important}
+  html,body{background:#fff !important;min-height:0 !important;height:auto !important;padding:0 !important;margin:0 !important;
+    -webkit-text-size-adjust:100% !important;text-size-adjust:100% !important}
   body > *{display:none !important}
+  /* Letter 가로(11in × 8.5in)에서 여백 0.35in 를 빼면 10.3in × 7.8in — 여기에 0.45in 정도 여유를 두고
+     10.15in × 7.35in 로 못 박아요. 아이패드 Safari 가 글꼴·여백을 조금 다르게 잡아도 두 번째 장이 생기지 않게요. */
   body > #spellPrintSheet{display:flex !important;flex-direction:column;
-    width:10.2in;height:7.55in;max-height:7.55in;overflow:hidden;
+    width:10.15in;height:7.35in;max-height:7.35in;overflow:hidden;
     color:#2F2A26;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
