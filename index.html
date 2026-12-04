@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.12.2">
-<!-- family-dashboard 1.12.2 · 🐝 Spelling Bee: 🖨️ Print Study Sheet — one US-Letter page with all 10 words, meanings, examples and 2 practice lines, printed through window.print() with an @media print sheet (no pop-up window, so iPad Safari's pop-up blocker cannot stop it) — 2026-12-04 request -->
+<meta name="app-version" content="1.12.3">
+<!-- family-dashboard 1.12.3 · 🐝 Spelling Bee: 🖨️ Print Study Sheet now fits US-Letter LANDSCAPE in ONE page — 10 words in two columns (1-5 left, 6-10 right), the sheet box pinned to the printable area so a second page can never appear; printed through window.print() with an @media print sheet (no pop-up window, so iPad Safari's pop-up blocker cannot stop it) — 2026-12-04 request -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1200,34 +1200,43 @@ main{padding-top:2px}
 .spell-list li .sl-say:active{transform:translateY(1px)}
 .spell-result-actions{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
 
-/* ---------- 🖨️ Spelling Bee Print Study Sheet ----------
+/* ---------- 🖨️ Spelling Bee Print Study Sheet — US Letter 가로 1장 ----------
    아이패드 Safari 는 window.open 새 창을 팝업으로 막아서, 인쇄 전용 영역(#spellPrintSheet)을
-   미리 두고 window.print() 만 불러요. 화면에서는 display:none, @media print 에서만 이 종이만 보여요. */
+   미리 두고 window.print() 만 불러요. 화면에서는 display:none, @media print 에서만 이 종이만 보여요.
+   10단어를 왼쪽 1~5번 / 오른쪽 6~10번 두 열로 놓아 Letter 가로 한 장에 꼭 차게 들어가요.
+   인쇄 종이 자체를 페이지 안쪽 크기(10.2in × 7.55in)로 못 박고 넘치는 부분은 잘라서,
+   어떤 경우에도 두 번째 장이 생기지 않게 했어요. */
 .spell-tools{display:flex;justify-content:flex-end;margin:0 0 8px}
 .spell-sheet{display:none}
-.ps-head{border-bottom:2px solid #E4C98D;padding:0 0 5px;margin:0 0 4px}
-.ps-title{font-family:var(--font-title);font-size:19px;color:#7A5A20;letter-spacing:-.2px;line-height:1.2}
-.ps-meta{font-size:10.5px;color:#5C4A3D;margin:1px 0 0}
-.ps-meta b{font-family:var(--font-title);font-size:12.5px;color:#3F3128}
-.ps-instr{font-size:10px;color:#6B5A4B;margin:2px 0 0;line-height:1.35}
-.ps-list{list-style:none;margin:0;padding:0}
-.ps-item{padding:5px 0 4px;border-bottom:1px dotted #DCCDB4;break-inside:avoid;page-break-inside:avoid}
-.ps-item:last-child{border-bottom:0}
+.ps-head{flex:0 0 auto;display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid #E4C98D;padding:0 0 6px;margin:0 0 8px}
+.ps-head-l{flex:1 1 auto;min-width:0}
+.ps-title{font-family:var(--font-title);font-size:20px;color:#7A5A20;letter-spacing:-.2px;line-height:1.15}
+.ps-meta{font-size:11px;color:#5C4A3D;margin:2px 0 0}
+.ps-meta b{font-family:var(--font-title);font-size:13px;color:#3F3128}
+.ps-instr{flex:0 0 auto;width:3.5in;font-size:9.5px;color:#6B5A4B;line-height:1.3;text-align:right;margin:0}
+.ps-list{list-style:none;margin:0;padding:0;flex:1 1 auto;min-height:0;
+  display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,1fr));
+  grid-auto-columns:minmax(0,1fr);gap:6px 18px}
+.ps-item{display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  padding:6px 10px 8px;border:1px solid #EADFC8;border-radius:10px;background:#FFFDF7;
+  break-inside:avoid;page-break-inside:avoid}
 .ps-top{display:flex;align-items:baseline;gap:6px}
-.ps-num{flex:0 0 auto;width:17px;height:17px;border-radius:50%;background:#FFF1CE;border:1px solid #E8CF95;color:#8A6530;font-size:10px;font-weight:700;display:inline-grid;place-items:center;line-height:1;position:relative;top:-2px}
-.ps-word{font-family:var(--font-title);font-size:17px;letter-spacing:.02em;color:#33291F;line-height:1.15}
+.ps-num{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:#FFF1CE;border:1px solid #E8CF95;color:#8A6530;font-size:10.5px;font-weight:700;display:inline-grid;place-items:center;line-height:1;position:relative;top:-2px}
+.ps-word{font-family:var(--font-title);font-size:19px;letter-spacing:.02em;color:#33291F;line-height:1.1;word-break:break-word}
 .ps-pos{margin-left:auto;font-size:9px;color:#6C7F97;white-space:nowrap}
-.ps-mean{font-size:10.5px;color:#4A3D33;line-height:1.3;margin:0}
-.ps-ex{font-size:10px;color:#6B5A4B;font-style:italic;line-height:1.3;margin:0}
-.ps-lines{margin:2px 0 0}
-.ps-lines span{display:block;height:15px;border-bottom:1px dashed #C9B79B}
-.ps-foot{margin:3px 0 0;text-align:center;font-size:8px;color:#A79785}
+.ps-mean{font-size:11px;color:#4A3D33;line-height:1.28;margin:3px 0 0}
+.ps-ex{font-size:10px;color:#6B5A4B;font-style:italic;line-height:1.28;margin:1px 0 0}
+.ps-lines{margin:5px 0 0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.ps-lines span{display:block;flex:1 1 0;min-height:15px;border-bottom:1px dashed #C9B79B}
+.ps-foot{flex:0 0 auto;margin:6px 0 0;text-align:center;font-size:8.5px;color:#A79785}
 
 @media print{
-  @page{size:letter portrait;margin:0.40in 0.45in}
-  html,body{background:#fff !important;min-height:0 !important;padding:0 !important;margin:0 !important}
+  @page{size:letter landscape;margin:0.35in}
+  html,body{background:#fff !important;min-height:0 !important;height:auto !important;padding:0 !important;margin:0 !important}
   body > *{display:none !important}
-  body > #spellPrintSheet{display:block !important;width:100%;color:#2F2A26;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body > #spellPrintSheet{display:flex !important;flex-direction:column;
+    width:10.2in;height:7.55in;max-height:7.55in;overflow:hidden;
+    color:#2F2A26;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
 /* ---------- responsive ---------- */
@@ -4523,7 +4532,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.2</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.3</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -6740,9 +6749,11 @@ function spellSheetHTML(){
     nice = MONTHS[Number(p[1]) - 1] + ' ' + Number(p[2]) + ', ' + p[0] + ' (' + WEEKDAYS[d.getDay()] + ')';
   }
   var head = '<div class="ps-head">' +
-      '<div class="ps-title"><span aria-hidden="true">🐝</span> Spelling Bee — Study Sheet</div>' +
-      '<div class="ps-meta"><b>' + esc(kid) + '</b> · ' + esc(nice) + ' · ' + list.length + ' words</div>' +
-      '<div class="ps-instr">Read each word, trace &amp; write it 2 times, then test yourself on the dashboard!</div>' +
+      '<div class="ps-head-l">' +
+        '<div class="ps-title"><span aria-hidden="true">🐝</span> Spelling Bee — Study Sheet</div>' +
+        '<div class="ps-meta"><b>' + esc(kid) + '</b> · ' + esc(nice) + ' · ' + list.length + ' words</div>' +
+      '</div>' +
+      '<div class="ps-instr">Say the word, read the meaning, then trace &amp; write it 2 times on the dotted lines.</div>' +
     '</div>';
   var rows = list.map(function(item, i){
     var pos = [item.pos, item.posKo].filter(function(x){ return !!x; }).join(' · ');
@@ -6756,7 +6767,8 @@ function spellSheetHTML(){
       '<div class="ps-lines" aria-hidden="true"><span></span><span></span></div>' +
     '</li>';
   }).join('');
-  return head + '<ol class="ps-list">' + rows + '</ol>' +
+  var rowsN = Math.max(1, Math.ceil(list.length / 2));
+  return head + '<ol class="ps-list" style="grid-template-rows:repeat(' + rowsN + ',minmax(0,1fr))">' + rows + '</ol>' +
     '<div class="ps-foot">Our Family Dashboard · 🐝 Spelling Bee practice · ' + esc(date) + '</div>';
 }
 function spellPrint(){
