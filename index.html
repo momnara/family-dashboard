@@ -2630,6 +2630,9 @@ function remoteDailyDoneFor(remote){
    할 일 전체를 다시 써도 우리가 켜둔 주중 표시가 사라지지 않게요.
    (지운 항목은 되살리지 않아요: 원격 목록에 그 id가 없으면 그대로 없앱니다) */
 var remoteWeekdayRestored = false;
+/* 🐝 스펠링 비 단어를 모르는 예전 버전(1.11.x) 기기가 오늘 단어를 통째로 다시 써도
+   이 기기에 있던 도전 단어는 지우지 않고, 한 번 원격에도 다시 올려요. */
+var remoteSpellRestored = false;
 function remoteTodosFor(remote){
   var list = Array.isArray(remote.todos) ? remote.todos : state.todos;
   if(!Array.isArray(list)) return state.todos;
@@ -2663,6 +2666,7 @@ function applyRemote(remote){
     remoteSkipRestored = false;
     remoteDailyRestored = false;
     remoteWeekdayRestored = false;
+    remoteSpellRestored = false;
     var next = normalize({
       version: SCHEMA_VERSION,
       allowance: isObject(remote.allowance) ? remote.allowance : state.allowance,
@@ -2692,13 +2696,19 @@ function applyRemote(remote){
     });
     /* 받은 내용이 지금 화면과 같으면 다시 그리지 않아요 (탭이 흔들리거나 스크롤이 튀지 않게) */
     var same = sharedSignature(next) === before;
-    var restoredSkip = remoteSkipRestored || remoteDailyRestored || remoteWeekdayRestored;
+    if(isObject(remote.vocab) && !isObject(remote.vocab.spellingBee) &&
+       isObject(next.vocab) && isObject(next.vocab.spellingBee) &&
+       String(remote.vocab.date || '') === String(next.vocab.date || '')){
+      remoteSpellRestored = true;
+    }
+    var restoredSkip = remoteSkipRestored || remoteDailyRestored || remoteWeekdayRestored || remoteSpellRestored;
     state = next;
     writeLocal();
     /* 예전 버전 기기가 지운 휴강/dailyDone을 되살렸으면 원격에도 한 번 다시 올려요 (반복되지 않게 한 번만) */
     remoteSkipRestored = false;
     remoteDailyRestored = false;
     remoteWeekdayRestored = false;
+    remoteSpellRestored = false;
     if(restoredSkip) setTimeout(function(){ if(!sync.applying) queuePush(); }, 800);
     if(same){ sync.applying = wasApplying; return; }
     renderAll();
