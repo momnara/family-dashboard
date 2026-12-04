@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.12.0">
-<!-- family-dashboard 1.12.0 · 🐝 Spelling Bee mode in 📚 Vocab: 10 challenge words per kid, native-speaker MP3 audio (audioUrl) with TTS fallback, masked example sentence, hint, and a 10-word result card (2026-12-04 request) -->
+<meta name="app-version" content="1.12.1">
+<!-- family-dashboard 1.12.1 · 🐝 Spelling Bee: 👀 Show Answer now appears only after the child types an answer and presses Check (wrong guess, answer not yet revealed) — first screen stays clean (2026-12-04 request) -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4488,7 +4488,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.0</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.1</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -6526,6 +6526,9 @@ function spellPlayHTML(list){
   var pct = Math.round(doneN / total * 100);
   var meta = [item.pos, item.posKo].filter(function(x){ return !!x; }).join(' · ');
   var locked = okNow || spell.answer;
+  /* 👀 Show Answer — 답을 쓰고 Check 로 채점한 뒤에만 열어 줘요(첫 화면에서는 감춤) */
+  var graded = !!spell.checked || spell.attempts > 0;
+  var showAnswerBtn = !okNow && !spell.answer && graded;
   return '<div class="spell-head">' +
       '<span class="spell-progress">' + (spell.i + 1) + ' / ' + total + '</span>' +
       '<span class="spell-score">' + spellScore() + ' ✓</span>' +
@@ -6553,7 +6556,7 @@ function spellPlayHTML(list){
       spellFbHTML(item) +
       '<div class="spell-actions">' +
         '<button class="btn ghost" type="button" data-spellhint="1" aria-pressed="' + (spell.hint ? 'true' : 'false') + '"><span aria-hidden="true">💡</span> Hint</button>' +
-        ((!okNow && !spell.answer) ? '<button class="btn ghost" type="button" data-spellshow="1"><span aria-hidden="true">👀</span> Show Answer</button>' : '') +
+        (showAnswerBtn ? '<button class="btn ghost" type="button" data-spellshow="1"><span aria-hidden="true">👀</span> Show Answer</button>' : '') +
         ((okNow || spell.answer) ? '<button class="btn ' + (okNow ? 'mint' : 'primary') + '" type="button" data-spellnext="1">' +
           (last ? 'See my score' : 'Next') + ' <span aria-hidden="true">→</span></button>' : '') +
       '</div>' +
