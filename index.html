@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.12.4">
-<!-- family-dashboard 1.12.4 · 🐝 Spelling Bee: 🔄 Retry Wrong Ones (N) on the result screen — after the 10 words, the missed words come back as their own round (1 / N) with the same Hear Word / Slow / Check / Show Answer / Next steps; keep going until they are all right, then 🔄 Practice Again starts all 10 again. The round is kept in localStorage per day and child, so switching tabs or kids does not lose it. 🖨️ Print Study Sheet also sits on the result screen — 2026-12-04 request -->
+<meta name="app-version" content="1.12.5">
+<!-- family-dashboard 1.12.5 · 🐝 Spelling Bee: ← Prev goes back to the word before — its typed answer, ✅/❌ feedback and Show Answer state come back with it. Next → / See my score now appears as soon as a word is checked, so a missed word no longer needs 👀 Show Answer before moving on; it stays in results as a miss and 🔄 Retry Wrong Ones (N) picks it up at the end. Typing on a word is kept while moving ← Prev / Next →, and coming back to a missed word lets the child type it again and Check — 2026-12-04 request -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4535,7 +4535,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.4</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.5</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -6398,8 +6398,10 @@ function renderQuiz(){
      spell.results 는 라운드 순서대로 쌓여요. 다 맞히면 🔄 Practice Again 으로 전체 10단어. */
 var spell = { sig: '', i: 0, typed: '', results: [], checked: false, answer: false,
   hint: false, attempts: 0, done: false, msg: '', auto: 0,
-  /* set: 이번 라운드에 낼 단어 번호(전체 목록 기준) · retry: 틀린 문제만 다시 푸는 라운드인지 */
-  set: [], retry: false };
+  /* set: 이번 라운드에 낼 단어 번호(전체 목록 기준) · retry: 틀린 문제만 다시 푸는 라운드인지
+     results[i]: 그 문제의 기록 { ok, typed, shown(👀 답 봄), attempts, msg }
+     drafts[i]: 아직 채점 전인 문제에 쓰던 입력값 — ← Prev / Next → 로 오가도 남아 있어요 */
+  set: [], retry: false, drafts: {} };
 var spellAudioEl = null;
 
 function spellList(kid){
@@ -6452,14 +6454,37 @@ function spellReset(){
   spell.i = 0; spell.typed = ''; spell.results = []; spell.checked = false;
   spell.answer = false; spell.hint = false; spell.attempts = 0; spell.done = false; spell.msg = '';
   spell.set = spellSetDefault(spellList(vocab.kid).length);
-  spell.retry = false;
+  spell.retry = false; spell.drafts = {};
+}
+/* 문제별 입력값 보관 — 아직 채점 전인 문제의 타이핑도 ← Prev / Next → 로 오가도 남아 있게요 */
+function spellDraftSet(i, v){
+  if(!isObject(spell.drafts)) spell.drafts = {};
+  var t = String(v || '').slice(0, 40);
+  if(t) spell.drafts[i] = t; else delete spell.drafts[i];
+}
+function spellDraftGet(i){
+  return (isObject(spell.drafts) && spell.drafts[i]) ? String(spell.drafts[i]).slice(0, 40) : '';
+}
+/* 한 문제의 결과 기록 — 맞음/틀림·입력값·답 공개 여부·시도 횟수를 함께 남겨요.
+   ← Prev 로 돌아왔을 때 그 문제의 화면을 그대로 되살리는 데 써요. */
+function spellResultSet(i, patch){
+  if(!Array.isArray(spell.results)) spell.results = [];
+  var r = isObject(spell.results[i]) ? spell.results[i] : { ok: false, typed: '' };
+  Object.keys(patch || {}).forEach(function(k){ r[k] = patch[k]; });
+  r.ok = !!r.ok;
+  r.typed = String(r.typed || '').slice(0, 40);
+  r.shown = !!r.shown;
+  r.attempts = Math.max(0, Math.round(num(r.attempts, 0)));
+  r.msg = String(r.msg || '').slice(0, 120);
+  spell.results[i] = r;
+  return r;
 }
 function spellSave(){
   try{
     localStorage.setItem(spellStoreKey(), JSON.stringify({
       i: spell.i, typed: spell.typed, results: spell.results, checked: spell.checked,
       answer: spell.answer, hint: spell.hint, attempts: spell.attempts, done: spell.done, msg: spell.msg,
-      set: spell.set, retry: spell.retry
+      set: spell.set, retry: spell.retry, drafts: spell.drafts
     }));
   }catch(e){}
 }
@@ -6479,15 +6504,25 @@ function spellLoad(n){
     var round = set.length;
     var res = [];
     (Array.isArray(o.results) ? o.results : []).slice(0, round).forEach(function(r){
-      res.push(isObject(r) ? { ok: !!r.ok, typed: String(r.typed || '').slice(0, 40) } : null);
+      res.push(isObject(r) ? { ok: !!r.ok, typed: String(r.typed || '').slice(0, 40),
+        shown: !!r.shown, attempts: Math.max(0, Math.round(num(r.attempts, 0))),
+        msg: String(r.msg || '').slice(0, 120) } : null);
     });
     while(res.length < round) res.push(null);
+    var drafts = {};
+    if(isObject(o.drafts)){
+      Object.keys(o.drafts).forEach(function(k){
+        var ki = Math.round(num(k, -1));
+        if(ki >= 0 && ki < round) drafts[ki] = String(o.drafts[k] || '').slice(0, 40);
+      });
+    }
     var i = Math.round(num(o.i, 0));
     if(i < 0 || i >= round) i = 0;
-    spell.set = set; spell.retry = !!o.retry;
+    spell.set = set; spell.retry = !!o.retry; spell.drafts = drafts;
     spell.i = i; spell.results = res;
     spell.typed = String(o.typed || '').slice(0, 40);
-    spell.checked = !!o.checked; spell.answer = !!o.answer; spell.hint = !!o.hint;
+    spell.checked = !!o.checked || !!res[i]; spell.answer = !!o.answer || !!(res[i] && res[i].shown);
+    spell.hint = !!o.hint;
     spell.attempts = Math.round(num(o.attempts, 0));
     spell.msg = String(o.msg || '').slice(0, 120);
     var done = !!o.done;
@@ -6606,15 +6641,18 @@ function spellFbHTML(item){
 function spellPlayHTML(list){
   var item = list[spell.i];
   var total = list.length;
-  var okNow = !!(spell.results[spell.i] && spell.results[spell.i].ok);
+  var res = spell.results[spell.i] || null;
+  var okNow = !!(res && res.ok);
   var last = spell.i >= total - 1;
   var doneN = spell.results.filter(function(r){ return !!r; }).length;
   var pct = Math.round(doneN / total * 100);
   var meta = [item.pos, item.posKo].filter(function(x){ return !!x; }).join(' · ');
-  var locked = okNow || spell.answer;
-  /* 👀 Show Answer — 답을 쓰고 Check 로 채점한 뒤에만 열어 줘요(첫 화면에서는 감춤) */
-  var graded = !!spell.checked || spell.attempts > 0;
-  var showAnswerBtn = !okNow && !spell.answer && graded;
+  /* 이미 맞혔거나 👀 Show Answer 로 답을 본 문제는 입력창을 잠가요 */
+  var locked = okNow || spell.answer || !!(res && res.shown);
+  /* 채점된 문제(맞음·틀림·답 봄)면 👀 Show Answer 를 열고 Next 도 바로 띄워요.
+     틀려도 Show Answer 를 누르지 않고 Next 로 넘어갈 수 있게요(오답으로 기록). */
+  var graded = !!res || !!spell.checked || spell.attempts > 0;
+  var showAnswerBtn = !okNow && !locked && graded;
   return '<div class="spell-head">' +
       '<span class="spell-progress">' + (spell.i + 1) + ' / ' + total + '</span>' +
       '<span class="spell-score">' + spellScore() + ' ✓</span>' +
@@ -6643,9 +6681,10 @@ function spellPlayHTML(list){
       '</form>' +
       spellFbHTML(item) +
       '<div class="spell-actions">' +
+        (spell.i > 0 ? '<button class="btn ghost" type="button" data-spellprev="1"><span aria-hidden="true">←</span> Prev</button>' : '') +
         '<button class="btn ghost" type="button" data-spellhint="1" aria-pressed="' + (spell.hint ? 'true' : 'false') + '"><span aria-hidden="true">💡</span> Hint</button>' +
         (showAnswerBtn ? '<button class="btn ghost" type="button" data-spellshow="1"><span aria-hidden="true">👀</span> Show Answer</button>' : '') +
-        ((okNow || spell.answer) ? '<button class="btn ' + (okNow ? 'mint' : 'primary') + '" type="button" data-spellnext="1">' +
+        (graded ? '<button class="btn ' + (okNow ? 'mint' : 'primary') + '" type="button" data-spellnext="1">' +
           (last ? 'See my score' : 'Next') + ' <span aria-hidden="true">→</span></button>' : '') +
       '</div>' +
     '</div>';
@@ -6728,7 +6767,11 @@ function renderSpelling(){
 /* ✍️ 입력 — 한 글자 칠 때마다 화면 전체를 다시 그리면 커서가 튀어서 안내 문구만 지워요 */
 function spellInput(el){
   spell.typed = String((el && el.value) || '').slice(0, 40);
-  if(spell.checked && !spell.answer && !(spell.results[spell.i] && spell.results[spell.i].ok)){
+  var r = spell.results[spell.i];
+  /* 이미 채점된 오답이면 고쳐 쓰는 값을 기록에 남겨요 · 아직 안 푼 문제면 draft 에 */
+  if(r && !r.ok && !r.shown) r.typed = spell.typed;
+  else if(!r) spellDraftSet(spell.i, spell.typed);
+  if(spell.checked && !spell.answer && !(r && r.ok)){
     spell.checked = false;
     var fb = document.getElementById('spellFeedback');
     if(fb){ fb.className = 'spell-fb'; fb.innerHTML = ''; }
@@ -6746,17 +6789,19 @@ function spellCheck(){
   var want = String(item.word || '').toLowerCase().replace(/[^a-z]/g, '');
   var got = typed.toLowerCase().replace(/[^a-z]/g, '');
   spell.attempts++;
+  spellDraftSet(spell.i, typed);
   if(got === want){
     spellChime(true);
-    spell.results[spell.i] = { ok: true, typed: typed };
-    spell.checked = true;
     spell.msg = spellPraise(vocab.kid);
+    spellResultSet(spell.i, { ok: true, typed: typed, attempts: spell.attempts, msg: spell.msg });
+    spell.checked = true;
     spellSave();
     renderSpelling();
     if(spell.auto) clearTimeout(spell.auto);
     spell.auto = setTimeout(function(){ spell.auto = 0; spellAdvance(); }, 1300);
   } else {
     spellChime(false);
+    spellResultSet(spell.i, { ok: false, typed: typed, attempts: spell.attempts });
     spell.checked = true;
     spell.msg = '';
     spellSave();
@@ -6765,24 +6810,66 @@ function spellCheck(){
     if(inp){ try{ inp.focus(); inp.select(); }catch(e){} }
   }
 }
-function spellAdvance(){
+/* 지금 문제를 채점된 상태로 results 에 남겨요 — 맞음·틀림·답 봄 모두.
+   👀 Show Answer 없이 Next 로 넘어간 문제도 오답으로 기억나 🔄 Retry Wrong Ones 에서 다시 풀 수 있어요. */
+function spellRecord(){
+  var r = spell.results[spell.i];
+  if(!r && !spell.checked && !spell.attempts && !spell.answer) return null;
+  if(r) return r;
+  return spellResultSet(spell.i, { ok: false, typed: spell.typed,
+    shown: !!spell.answer, attempts: spell.attempts, msg: spell.msg });
+}
+/* 문제 번호를 옮길 때 그 문제의 상태(입력값·채점·답 공개)를 되살려요.
+   results[i] 가 있으면 그 기록대로, 아직 안 푼 문제면 draft 로 입력 가능한 상태로 보여 줘요. */
+function spellGoTo(n){
   var list = spellRoundItems();
-  if(spell.auto){ clearTimeout(spell.auto); spell.auto = 0; }
   if(!list.length) return;
-  if(spell.i >= list.length - 1){
-    spell.done = true;
-  } else {
-    spell.i++;
-  }
-  spell.typed = ''; spell.checked = false; spell.answer = false; spell.hint = false;
-  spell.attempts = 0; spell.msg = '';
+  if(spell.auto){ clearTimeout(spell.auto); spell.auto = 0; }
+  /* 지금 문제에 쓰던 입력값은 버리지 않고 남겨 두어요 */
+  var cur = document.getElementById('spellInput');
+  if(cur) spell.typed = String(cur.value || '').slice(0, 40);
+  if(!(spell.results[spell.i] && spell.results[spell.i].ok)) spellDraftSet(spell.i, spell.typed);
+  var idx = Math.max(0, Math.min(Math.round(num(n, 0)), list.length - 1));
+  var r = spell.results[idx];
+  spell.i = idx;
+  spell.done = false;
+  spell.typed = r ? String(r.typed || '') : spellDraftGet(idx);
+  spell.checked = !!r;
+  spell.answer = !!(r && r.shown);
+  spell.attempts = r ? Math.max(0, Math.round(num(r.attempts, 0))) : 0;
+  spell.msg = (r && r.ok) ? String(r.msg || '') : '';
+  spell.hint = false;
   spellSave();
   renderSpelling();
+}
+function spellPrev(){
+  if(spell.auto){ clearTimeout(spell.auto); spell.auto = 0; }
+  if(spell.i <= 0) return;
+  spellStopAudio();
+  spellGoTo(spell.i - 1);
+}
+function spellAdvance(){
+  var list = spellRoundItems();
+  if(!list.length) return;
+  if(spell.auto){ clearTimeout(spell.auto); spell.auto = 0; }
+  /* Next 로 넘어가기 전에 지금 문제를 기록에 남겨요(틀렸어도 오답으로) */
+  spellRecord();
+  if(spell.i >= list.length - 1){
+    spell.typed = ''; spell.checked = false; spell.answer = false; spell.hint = false;
+    spell.attempts = 0; spell.msg = '';
+    spell.done = true;
+    spellSave();
+    renderSpelling();
+    return;
+  }
+  spellStopAudio();
+  spellGoTo(spell.i + 1);
 }
 function spellShowAnswer(){
   var item = spellCur();
   if(!item) return;
-  if(!spell.results[spell.i]) spell.results[spell.i] = { ok: false, typed: spell.typed || '' };
+  spellResultSet(spell.i, { ok: false, typed: spell.typed, shown: true,
+    attempts: spell.attempts });
   spell.answer = true;
   spell.checked = true;
   spellSave();
@@ -6810,7 +6897,7 @@ function spellRetryWrong(){
   spell.set = wrong;
   spell.i = 0; spell.typed = ''; spell.results = []; spell.checked = false;
   spell.answer = false; spell.hint = false; spell.attempts = 0; spell.done = false; spell.msg = '';
-  spell.retry = true;
+  spell.retry = true; spell.drafts = {};
   spellSave();
   renderSpelling();
   var top = document.getElementById('vocabSpelling');
@@ -7658,6 +7745,7 @@ function bindEvents(){
       renderSpelling();
       return;
     }
+    if(t.closest('[data-spellprev]')){ spellPrev(); return; }
     if(t.closest('[data-spellshow]')){ spellShowAnswer(); return; }
     if(t.closest('[data-spellnext]')){ spellAdvance(); return; }
     if(t.closest('[data-spellretry]')){ spellRetryWrong(); return; }
