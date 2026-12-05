@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.12.5">
-<!-- family-dashboard 1.12.5 · 🐝 Spelling Bee: ← Prev goes back to the word before — its typed answer, ✅/❌ feedback and Show Answer state come back with it. Next → / See my score now appears as soon as a word is checked, so a missed word no longer needs 👀 Show Answer before moving on; it stays in results as a miss and 🔄 Retry Wrong Ones (N) picks it up at the end. Typing on a word is kept while moving ← Prev / Next →, and coming back to a missed word lets the child type it again and Check — 2026-12-04 request -->
+<meta name="app-version" content="1.12.6">
+<!-- family-dashboard 1.12.6 · 📚 Vocabulary Study 에 🖨️ Print Study Sheet — 보고 있는 아이(Stella/Luna)·날짜의 20단어를 품사·영영풀이·Synonym·Antonym 까지 US Letter 가로 한 장으로 인쇄. 글자 크기를 실제로 재어 맞추고 10.15in × 7.35in 로 못 박아 두 번째 장이 생기지 않게 함 — 2026-12-05 request -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1240,6 +1240,47 @@ main{padding-top:2px}
   body > #spellPrintSheet{display:flex !important;flex-direction:column;
     width:10.15in;height:7.35in;max-height:7.35in;overflow:hidden;
     color:#2F2A26;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* 📚 Vocabulary 시트를 인쇄할 때는 bee 시트를 숨겨요 */
+  body.printing-vocab > #spellPrintSheet{display:none !important}
+}
+
+/* ---------- 🖨️ Vocabulary Print Study Sheet — US Letter 가로 1장, 20단어 ----------
+   🐝 Spelling Bee 인쇄와 같은 방식이에요. 화면에 숨겨 둔 #vocabPrintSheet 를 채우고
+   window.print() 만 불러요(아이패드 Safari 팝업 차단 회피). 20단어를 왼쪽 1~10 /
+   오른쪽 11~20 두 열로 놓고, 종이 박스를 10.15in × 7.35in 로 못 박아 두 번째 장을 막아요.
+   글자 크기는 vocabFitSheet() 가 실제로 재서 카드에 넘침이 없을 때까지 줄여요. */
+.vocab-print-tools{display:flex;justify-content:flex-end;margin:0 0 8px}
+.vocab-sheet{display:none}
+/* 채우자마자 화면 밖에서 실제 크기로 재기 위한 임시 상태(인쇄 전에 바로 풀어요) */
+.vocab-sheet.measuring{display:flex !important;flex-direction:column;position:fixed;left:-20000px;top:0;
+  width:10.15in;height:7.35in;visibility:hidden;pointer-events:none}
+.vs-head{flex:0 0 auto;display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid #E4C98D;padding:0 0 5px;margin:0 0 7px}
+.vs-head-l{flex:1 1 auto;min-width:0}
+.vs-title{font-family:var(--font-title);font-size:19px;color:#7A5A20;letter-spacing:-.2px;line-height:1.15}
+.vs-meta{font-size:10.5px;color:#5C4A3D;margin:2px 0 0}
+.vs-meta b{font-family:var(--font-title);font-size:12.5px;color:#3F3128}
+.vs-instr{flex:0 0 auto;width:3.2in;font-size:9px;color:#6B5A4B;line-height:1.3;text-align:right;margin:0}
+.vs-list{list-style:none;margin:0;padding:0;flex:1 1 auto;min-height:0;font-size:13.4px;
+  display:grid;grid-auto-flow:column;grid-template-rows:repeat(10,minmax(0,1fr));
+  grid-auto-columns:minmax(0,1fr);gap:4px 16px}
+.vs-item{display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  padding:3px 9px 4px;border:1px solid #EADFC8;border-radius:9px;background:#FFFDF7;
+  break-inside:avoid;page-break-inside:avoid;font-size:1em}
+.vs-top{display:flex;align-items:baseline;gap:5px;min-width:0;flex:0 0 auto}
+.vs-num{flex:0 0 auto;width:16px;height:16px;border-radius:50%;background:#FFF1CE;border:1px solid #E8CF95;color:#8A6530;font-size:.72em;font-weight:700;display:inline-grid;place-items:center;line-height:1;position:relative;top:-2px}
+.vs-word{font-family:var(--font-title);font-size:1em;letter-spacing:.01em;color:#33291F;line-height:1.08;word-break:break-word;min-width:0}
+.vs-pos{margin-left:auto;font-size:.58em;color:#6C7F97;white-space:nowrap}
+.vs-mean{font-size:.64em;color:#4A3D33;line-height:1.22;margin:1px 0 0;flex:0 0 auto}
+.vs-pair{display:flex;align-items:baseline;gap:4px;font-size:.6em;line-height:1.22;margin:1px 0 0;min-width:0;flex:0 0 auto}
+.vs-lb{flex:0 0 auto;font-weight:700;letter-spacing:.01em}
+.vs-pair.syn .vs-lb{color:#3F7352}
+.vs-pair.ant .vs-lb{color:#A9504E}
+.vs-pair span{color:#4A3D33;min-width:0;word-break:break-word}
+.vs-foot{flex:0 0 auto;margin:5px 0 0;text-align:center;font-size:8px;color:#A79785}
+@media print{
+  body.printing-vocab > #vocabPrintSheet{display:flex !important;flex-direction:column;
+    width:10.15in;height:7.35in;max-height:7.35in;overflow:hidden;
+    color:#2F2A26;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
 /* ---------- responsive ---------- */
@@ -1443,6 +1484,9 @@ main{padding-top:2px}
         <div id="vocabStudy">
           <div class="vocab-tools">
             <button class="btn ghost" id="vocabHide" type="button" aria-pressed="false"><span aria-hidden="true">🙈</span> Hide meanings</button>
+          </div>
+          <div class="vocab-print-tools" id="vocabPrintTools" hidden>
+            <button class="btn ghost sm" id="vocabPrintBtn" type="button"><span aria-hidden="true">🖨️</span> Print Study Sheet</button>
           </div>
           <p class="vocab-hint" id="vocabHint">Turn on study mode to hide the meanings, then tap a card to check yourself.</p>
 
@@ -1708,6 +1752,8 @@ main{padding-top:2px}
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <!-- 🖨️ 스펠링 비 인쇄 전용 종이 — 화면에서는 숨겨 두고 인쇄할 때만 이 한 장이 나와요 -->
 <div id="spellPrintSheet" class="spell-sheet" aria-hidden="true"></div>
+<!-- 🖨️ 보캡(Study) 인쇄 전용 종이 — 20단어 + 뜻 + 유의어·반의어, US Letter 가로 한 장 -->
+<div id="vocabPrintSheet" class="vocab-sheet" aria-hidden="true"></div>
 <script>
 (function(){
 'use strict';
@@ -4535,7 +4581,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.5</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.6</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -5853,6 +5899,9 @@ function renderVocab(){
   var list = vocabKidList(vocab.kid);
   var dayBusy = !!(vocab.viewLoading && vocab.viewLoading === vocab.sel);
   var dayFail = !dayBusy && !!(vocab.viewError && vocab.viewError === vocab.sel);
+  /* 🖨️ Print Study Sheet — Study 화면에 단어가 있을 때만 보여요 */
+  var printTools = document.getElementById('vocabPrintTools');
+  if(printTools) printTools.hidden = (vocab.tab !== 'study') || dayBusy || dayFail || !list.length;
   var isLiveDay = String(vocab.sel || '') === String((state && state.vocab && state.vocab.date) || '');
   var dateSr = document.getElementById('vocabDate');
   if(dateSr) dateSr.textContent = dayBusy ? 'Loading…' : vocabDateText();
@@ -6944,6 +6993,7 @@ function spellPrint(){
   var box = document.getElementById('spellPrintSheet');
   if(!box) return;
   if(!spellList(vocab.kid).length){ toast('No spelling bee words to print yet 🐝'); return; }
+  document.body.classList.remove('printing-vocab');
   box.innerHTML = spellSheetHTML();
   try{
     window.print();
@@ -6951,6 +7001,86 @@ function spellPrint(){
     toast('Printing is not available on this device 🖨️');
   }
 }
+
+/* 🖨️ Vocabulary Print Study Sheet — 보캡 Study 에서 보는 아이(vocab.kid)·날짜(vocab.sel)의
+   20단어를 뜻·유의어·반의어까지 US Letter 가로 한 장으로 만들어요. */
+function vocabSheetHTML(){
+  var list = vocabKidList(vocab.kid);
+  var v = vocabViewVocab() || {};
+  var kid = vocab.kid === 'Luna' ? 'Luna' : 'Stella';
+  var date = String(vocab.sel || '') || String(v.date || '');
+  var p = date.split('-');
+  var nice = date;
+  if(p.length === 3){
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12, 0, 0, 0);
+    nice = MONTHS[Number(p[1]) - 1] + ' ' + Number(p[2]) + ', ' + p[0] + ' (' + WEEKDAYS[d.getDay()] + ')';
+  }
+  var head = '<div class="vs-head">' +
+      '<div class="vs-head-l">' +
+        '<div class="vs-title"><span aria-hidden="true">📚</span> Vocabulary — Study Sheet</div>' +
+        '<div class="vs-meta"><b>' + esc(kid) + '</b> · ' + esc(nice) + ' · ' + list.length + ' words</div>' +
+      '</div>' +
+      '<div class="vs-instr">Read each word and its meaning. Then cover the Synonym · Antonym line and say them from memory.</div>' +
+    '</div>';
+  var rows = list.map(function(item, i){
+    var pos = [item.pos, item.posKo].filter(function(x){ return !!x; }).join(' · ');
+    return '<li class="vs-item">' +
+      '<div class="vs-top"><span class="vs-num">' + (i + 1) + '</span>' +
+        '<span class="vs-word">' + esc(item.word) + '</span>' +
+        (pos ? '<span class="vs-pos">' + esc(pos) + '</span>' : '') +
+      '</div>' +
+      '<div class="vs-mean">' + esc(item.meaning) + '</div>' +
+      (item.syn ? '<div class="vs-pair syn"><b class="vs-lb">Synonym</b><span>' + esc(item.syn) + '</span></div>' : '') +
+      (item.ant ? '<div class="vs-pair ant"><b class="vs-lb">Antonym</b><span>' + esc(item.ant) + '</span></div>' : '') +
+    '</li>';
+  }).join('');
+  var rowsN = Math.max(1, Math.ceil(list.length / 2));
+  return head + '<ol class="vs-list" style="grid-template-rows:repeat(' + rowsN + ',minmax(0,1fr))">' + rows + '</ol>' +
+    '<div class="vs-foot">Our Family Dashboard · 📚 Vocabulary practice · ' + esc(date) + '</div>';
+}
+/* 화면 밖에서 종이와 같은 크기(10.15in × 7.35in)로 실제로 재 보고,
+   카드에 넘침이 없을 때까지 글자 크기를 줄여요 — 어떤 내용이 와도 한 장 안에 들어가게요. */
+function vocabFitSheet(box){
+  var list = box ? box.querySelector('.vs-list') : null;
+  if(!list) return 0;
+  var sizes = [];
+  for(var s = 14.6; s >= 8.2; s -= 0.4) sizes.push(Math.round(s * 10) / 10);
+  box.classList.add('measuring');
+  var pick = sizes[sizes.length - 1];
+  for(var i = 0; i < sizes.length; i++){
+    list.style.fontSize = sizes[i] + 'px';
+    var items = list.querySelectorAll('.vs-item');
+    var bad = false;
+    for(var j = 0; j < items.length; j++){
+      var li = items[j];
+      if(li.scrollHeight > li.clientHeight + 1 || li.scrollWidth > li.clientWidth + 1){ bad = true; break; }
+    }
+    if(!bad && list.scrollHeight <= list.clientHeight + 1){ pick = sizes[i]; break; }
+  }
+  list.style.fontSize = pick + 'px';
+  box.classList.remove('measuring');
+  box.setAttribute('data-fit', String(pick));
+  return pick;
+}
+function vocabPrint(){
+  var box = document.getElementById('vocabPrintSheet');
+  if(!box) return;
+  if(!vocabKidList(vocab.kid).length){ toast('No words to print yet 📚'); return; }
+  box.innerHTML = vocabSheetHTML();
+  vocabFitSheet(box);
+  document.body.classList.add('printing-vocab');
+  try{
+    window.print();
+  }catch(e){
+    document.body.classList.remove('printing-vocab');
+    toast('Printing is not available on this device 🖨️');
+  }
+}
+/* 인쇄 창이 닫히면 인쇄용 클래스를 풀어요 — 화면에는 영향이 없지만,
+   다음에 bee 시트를 인쇄해도 보캡 시트가 끼어들지 않게요. */
+window.addEventListener('afterprint', function(){
+  document.body.classList.remove('printing-vocab');
+});
 
 /* ---------- 📖 Reading: short passage + multiple-choice questions ----------
    Firebase: familyDashboard/v1/vocab.reading = { stella:{title,genre,passage,questions:[…]}, luna:{…} }
@@ -7732,6 +7862,7 @@ function bindEvents(){
   });
 
   /* 🐝 단어장 스펠링 비 */
+  $('#vocabPrintBtn').addEventListener('click', vocabPrint);
   $('#spellPrintBtn').addEventListener('click', spellPrint);
   $('#spellingBody').addEventListener('click', function(e){
     var t = e.target;
