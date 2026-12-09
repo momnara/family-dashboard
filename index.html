@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.12.6">
-<!-- family-dashboard 1.12.6 · 📚 Vocabulary Study 에 🖨️ Print Study Sheet — 보고 있는 아이(Stella/Luna)·날짜의 20단어를 품사·영영풀이·Synonym·Antonym 까지 US Letter 가로 한 장으로 인쇄. 글자 크기를 실제로 재어 맞추고 10.15in × 7.35in 로 못 박아 두 번째 장이 생기지 않게 함 — 2026-12-05 request -->
+<meta name="app-version" content="1.12.7">
+<!-- family-dashboard 1.12.7 · 자정 자동 리셋 — 날짜가 바뀌면(앱 열기·화면 복귀·1분 확인·다른 기기 동기화 직후) date 가 오늘과 다른 할 일 체크와 내일 숙제 체크를 저절로 접음. 오늘 날짜로 이미 체크된 항목은 건드리지 않음 — 2026-12-09 request -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2796,14 +2796,21 @@ function applyRemote(remote){
     }
     var restoredSkip = remoteSkipRestored || remoteDailyRestored || remoteWeekdayRestored || remoteSpellRestored;
     state = next;
+    /* 다른 기기에서 받은 목록에 어제 날짜 체크가 남아 있으면 여기서도 한 번 접어요.
+       (오늘 날짜 체크는 그대로 두고, 접었을 때만 원격에도 다시 올려요 — 무한 루프 없음) */
+    var rolloverFixed = false;
+    if(needsDailyRollover()){
+      applyDailyRollover();
+      rolloverFixed = true;
+    }
     writeLocal();
     /* 예전 버전 기기가 지운 휴강/dailyDone을 되살렸으면 원격에도 한 번 다시 올려요 (반복되지 않게 한 번만) */
     remoteSkipRestored = false;
     remoteDailyRestored = false;
     remoteWeekdayRestored = false;
     remoteSpellRestored = false;
-    if(restoredSkip) setTimeout(function(){ if(!sync.applying) queuePush(); }, 800);
-    if(same){ sync.applying = wasApplying; return; }
+    if(restoredSkip || rolloverFixed) setTimeout(function(){ if(!sync.applying) queuePush(); }, 800);
+    if(same && !rolloverFixed){ sync.applying = wasApplying; return; }
     renderAll();
     showTab(state.ui.tab || 'calendar', true);
   }catch(e){
@@ -3745,6 +3752,54 @@ function resetDailyChecks(){
   toast(cleared ? 'All of today\'s checks are cleared. Fresh start! 🌤️' : 'Everything is already unchecked');
 }
 
+/* ---------- 자정 자동 리셋 ----------
+   날짜가 바뀌면(todayKey() 기준) 어제 남은 할 일 체크와 '내일 숙제' 체크를 저절로 접어요.
+   - date 가 오늘과 다른 항목이 하나라도 있을 때만 움직여요(쓸데없는 저장·동기화 없음).
+   - 오늘 날짜로 이미 체크된 항목은 절대 건드리지 않아요 — 자정을 넘겨 0시가 지나서
+     다른 기기가 체크해 둔 것까지 지우면 안 되니까요.
+   - 용돈(dailyTodo·dailyDone)·단어장·주중 전용 표시·오늘 새로 추가한 항목은 그대로 둬요. */
+function needsDailyRollover(){
+  if(!state || !Array.isArray(state.todos)) return false;
+  var t = todayKey();
+  for(var i = 0; i < state.todos.length; i++){
+    var x = state.todos[i];
+    if(x && String(x.date || '') !== t) return true;
+  }
+  return false;
+}
+
+function applyDailyRollover(){
+  var t = todayKey();
+  state.todos.forEach(function(x){
+    if(!x) return;
+    if(x.date === t) return;   /* 오늘 체크된 항목은 그대로 (절대 지우지 않아요) */
+    x.done = false;
+    x.date = t;
+  });
+  if(!isObject(state.prepTodo)) state.prepTodo = {};
+  var keep = {};
+  Object.keys(state.prepTodo).forEach(function(k){
+    if(state.prepTodo[k] === t) keep[k] = t;   /* 오늘 체크한 숙제만 남겨요 */
+  });
+  state.prepTodo = keep;
+  hiFiveShown = false;   /* 새 날이니까 하이파이브 다시 가능 */
+}
+
+/* 날짜가 바뀌었을 때만 1회 초기화하고 저장해요. 했으면 true */
+function rolloverDailyChecksIfNeeded(){
+  if(!needsDailyRollover()) return false;
+  applyDailyRollover();
+  save();
+  return true;
+}
+
+/* 자동 리셋 뒤 화면만 다시 그려요 (지금 보고 있는 탭은 그대로) */
+function renderAfterRollover(){
+  renderTodos();
+  renderAllowance();
+  renderCalendar();
+}
+
 /* =========================================================
    5) Family chat
    ========================================================= */
@@ -4581,7 +4636,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.6</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.7</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -5190,9 +5245,11 @@ function photosStartAutoRefresh(){
     photosLoad(photoMonth(), { force: true, quiet: true });
   }, 20000);
 }
-/* 앱으로 돌아오면 사진첩을 한 번 새로 불러와요 */
+/* 앱으로 돌아오면 자정이 지났는지 먼저 확인하고, 사진첩을 한 번 새로 불러와요 */
 document.addEventListener('visibilitychange', function(){
-  if(document.visibilityState === 'visible' && state && state.ui && state.ui.tab === 'photos'){
+  if(document.visibilityState !== 'visible' || !state) return;
+  if(rolloverDailyChecksIfNeeded()) renderAfterRollover();
+  if(state.ui && state.ui.tab === 'photos'){
     photosLoad(photoMonth(), { force: true, quiet: true });
   }
 });
@@ -7927,6 +7984,8 @@ function bindEvents(){
 function init(){
   state = loadState();
   state.ui.todoDayOffset = 0;   /* 요일별 미리 보기는 앱을 열면 항상 '오늘'부터 보여줘요 */
+  /* 어제(또는 그 이전) 체크가 저장돼 있으면 열자마자 새 날로 접어요 */
+  rolloverDailyChecksIfNeeded();
 
   $('#headerMascot').innerHTML = chickSVG();
 
@@ -7950,6 +8009,11 @@ function init(){
   }
 
   setInterval(tickAlarm, 1000);
+  /* 화면을 켜 둔 채 자정이 지나도 1분 안에 새 날로 넘어가요 */
+  setInterval(function(){
+    if(document.visibilityState === 'hidden') return;
+    if(rolloverDailyChecksIfNeeded()) renderAfterRollover();
+  }, 60000);
   writeLocal();
   startSync();
 }
