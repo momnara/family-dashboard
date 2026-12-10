@@ -8,8 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.12.8">
-<!-- family-dashboard 1.12.8 · ✏️ Show, Don't Tell — 감정 8 · 행동/장면 4 주제를 아이가 직접 고르고, Idea Bank(표현 유형·영문 문장·🔊·한국어 뜻) → Step 1~4 문장 늘리기(📋 Copy from Step N-1 · 👀 Example) → ✨ Check & Save 로 행동·감각·접속사·대문자/마침표와 Tell 단어를 직접 썼는지까지 따뜻한 피드백. 저장 글은 familyDashboard/writingLogs/{date}/{kid}.json — 2026-12-10 request -->
+<meta name="app-version" content="1.12.9">
+<!-- family-dashboard 1.12.9 · 할 일: Stella 의 'English copywork' → 'Show, Don't Tell writing' (Luna 는 그대로) — 2026-12-10 request -->
+<!-- 1.12.8 · ✏️ Show, Don't Tell — 감정 8 · 행동/장면 4 주제를 아이가 직접 고르고, Idea Bank(표현 유형·영문 문장·🔊·한국어 뜻) → Step 1~4 문장 늘리기(📋 Copy from Step N-1 · 👀 Example) → ✨ Check & Save 로 행동·감각·접속사·대문자/마침표와 Tell 단어를 직접 썼는지까지 따뜻한 피드백. 저장 글은 familyDashboard/writingLogs/{date}/{kid}.json — 2026-12-10 request -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2241,7 +2242,7 @@ function seedState(){
       { id:'td1', owner:'Stella', text:'Bomi MAP test', done:false, date:t },
       { id:'td2', owner:'Stella', text:'3 pages of math', done:false, date:t },
       { id:'td3', owner:'Stella', text:'1 chapter of Korean', done:false, date:t },
-      { id:'td4', owner:'Stella', text:'English copywork', done:false, date:t },
+      { id:'td4', owner:'Stella', text:"Show, Don't Tell writing", done:false, date:t },
       { id:'td5', owner:'Stella', text:'Violin practice 20 min', done:false, date:t },
       { id:'td10', owner:'Stella', text:'Homework & pack backpack', done:false, date:t },
       { id:'td_vocab_stella', owner:'Stella', text:'Study 20 vocab words', done:false, date:t },
@@ -4731,7 +4732,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.8</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.9</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
