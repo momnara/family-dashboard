@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.12.7">
-<!-- family-dashboard 1.12.7 · 자정 자동 리셋 — 날짜가 바뀌면(앱 열기·화면 복귀·1분 확인·다른 기기 동기화 직후) date 가 오늘과 다른 할 일 체크와 내일 숙제 체크를 저절로 접음. 오늘 날짜로 이미 체크된 항목은 건드리지 않음 — 2026-12-09 request -->
+<meta name="app-version" content="1.12.8">
+<!-- family-dashboard 1.12.8 · ✏️ Show, Don't Tell — 감정 8 · 행동/장면 4 주제를 아이가 직접 고르고, Idea Bank(표현 유형·영문 문장·🔊·한국어 뜻) → Step 1~4 문장 늘리기(📋 Copy from Step N-1 · 👀 Example) → ✨ Check & Save 로 행동·감각·접속사·대문자/마침표와 Tell 단어를 직접 썼는지까지 따뜻한 피드백. 저장 글은 familyDashboard/writingLogs/{date}/{kid}.json — 2026-12-10 request -->
 <title>Our Family Dashboard 🐥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1200,6 +1200,77 @@ main{padding-top:2px}
 .spell-list li .sl-say:active{transform:translateY(1px)}
 .spell-result-actions{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
 
+/* ---------- ✏️ Show, Don't Tell — 감정·행동을 보여 주는 글쓰기 ---------- */
+.sdt-lead{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
+.sdt-lead b{color:#6B5A8C}
+.sdt-chips{display:flex;gap:6px;overflow-x:auto;padding:3px 2px 9px;margin:0 -2px 9px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sdt-chips::-webkit-scrollbar{display:none}
+.sdt-chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:78px;padding:7px 9px 6px;border-radius:15px;border:2px solid #EFE6D8;background:#FFFCF4;font-family:var(--font-title);font-size:11px;line-height:1.25;color:#7A6A58;box-shadow:0 2px 0 #F3E6D2}
+.sdt-chip .sc-e{font-size:18px;line-height:1.1}
+.sdt-chip .sc-today{font-family:var(--font-body);font-size:8.5px;font-weight:700;color:#B07A2E;letter-spacing:.02em}
+.sdt-chip[aria-pressed="true"]{background:#fff;border-color:#C9B8EE;color:#5F4B93;box-shadow:0 2px 0 #DED5F2,inset 0 0 0 1px #EADFFB}
+.sdt-chip:active{transform:translateY(1px)}
+.sdt-topic{border:2px solid #E7E0F2;border-radius:20px;background:linear-gradient(170deg,#FFFDF6,#FFF6FA);padding:13px 14px 14px;margin:0 0 4px;box-shadow:0 2px 0 rgba(230,222,244,.55)}
+.sdt-topic .st-top{display:flex;align-items:center;gap:9px}
+.sdt-topic .st-emoji{font-size:30px;line-height:1}
+.sdt-topic .st-title{font-family:var(--font-title);font-size:20px;line-height:1.2;color:#4A3D33}
+.sdt-topic .st-ko{font-size:12px;color:var(--ink-soft);margin-top:1px}
+.sdt-tell{margin:11px 0 0}
+.sdt-tell .st-q{display:block;font-size:12.5px;color:#9A7E8A}
+.sdt-tell .st-q b{font-family:var(--font-title);font-weight:400;font-size:15.5px;color:#8E4A5C}
+.sdt-tell .st-show{display:block;margin-top:5px;font-size:12.5px;line-height:1.55;color:#3F7352}
+.sdt-tell .st-show b{font-family:var(--font-title);font-weight:400;font-size:14.5px}
+.sdt-part{margin:15px 0 0;border-top:1.5px dashed #EFE3D0;padding-top:13px}
+.sdt-parthead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+.sdt-parthead h3{font-family:var(--font-title);font-weight:400;font-size:17px;line-height:1.25;color:#4A3D33;margin:0}
+.sdt-parthead .sdt-ko{font-size:11.5px;color:var(--ink-faint)}
+.sdt-parthead .btn{margin-left:auto}
+.sdt-bankhead{display:none}
+.sdt-bank{display:flex;flex-direction:column;gap:7px}
+.sdt-row{position:relative;border:1.5px solid #EFE6D8;border-radius:16px;background:#FFFCF4;padding:9px 50px 10px 11px}
+.sdt-row .sdt-type{display:inline-block;font-family:var(--font-title);font-size:12.5px;line-height:1.35;color:#6B5A8C;background:#F3EEFF;border:1px solid #E3D9F8;border-radius:9px;padding:3px 8px;word-break:keep-all}
+.sdt-row .sdt-type i{display:block;font-family:var(--font-body);font-style:normal;font-size:10.5px;color:#8A7FB0;margin-top:1px}
+.sdt-row .sdt-en{font-family:var(--font-title);font-size:15.5px;line-height:1.45;color:#4A3D33;margin:6px 0 0;word-break:break-word}
+.sdt-row .sdt-ko{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-soft)}
+.sdt-row.ko-hidden .sdt-ko{display:none}
+.sdt-row .sdt-say{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:12px;border:1.5px solid #E3D6F2;background:#fff;color:#6A5A8C;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 0 #F0E8FB}
+.sdt-row .sdt-say:active{transform:translateY(1px);box-shadow:none}
+.sdt-step{border:2px solid #E9F0E6;border-radius:18px;background:#fff;padding:11px 12px 12px;margin:0 0 9px;box-shadow:0 2px 0 rgba(222,238,226,.6)}
+.sdt-step .ss-head{display:flex;align-items:flex-start;gap:8px}
+.sdt-step .ss-num{flex:0 0 auto;width:28px;height:28px;border-radius:10px;background:#EFF9F2;border:1.5px solid #CFE8D6;display:grid;place-items:center;font-family:var(--font-title);font-size:14px;color:#3F7352}
+.sdt-step .ss-label{font-family:var(--font-title);font-size:15px;line-height:1.3;color:#4A3D33}
+.sdt-step .ss-sub{margin-top:1px;font-size:11.5px;line-height:1.45;color:var(--ink-soft)}
+.sdt-step .ss-sub i{font-style:normal;color:#A79A8A}
+.sdt-step .ss-wc{margin-left:auto;flex:0 0 auto;font-size:11px;color:var(--ink-faint);white-space:nowrap;padding-top:4px}
+.sdt-input{display:block;width:100%;box-sizing:border-box;margin:9px 0 0;padding:10px 11px;border-radius:13px;border:2px solid #E9E2F5;background:#FFFDF9;font-family:inherit;font-size:14.5px;line-height:1.55;color:#4A3D33;resize:vertical;min-height:64px}
+.sdt-input:focus{outline:none;border-color:#B6A4E6;background:#fff}
+.sdt-input::placeholder{color:#B9AECB;font-size:13px}
+.sdt-stepacts{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 0}
+.sdt-stepacts .btn{font-size:12px;min-height:36px;padding:0 10px}
+.sdt-ex{margin:8px 0 0;padding:9px 11px;border-radius:12px;background:#FFFCF4;border:1.5px dashed #E8D9B4;font-size:13px;line-height:1.55;color:#6B5A43}
+.sdt-ex b{display:block;font-family:var(--font-title);font-weight:400;font-size:11.5px;color:#8A6D2F;margin:0 0 2px}
+.sdt-ex .sdt-exko{font-size:12px;color:var(--ink-soft);margin-top:2px}
+.sdt-check{width:100%;margin:12px 0 0;min-height:50px;font-size:16px}
+.sdt-fb{margin:10px 0 0;border-radius:15px;padding:11px 13px;font-size:13px;line-height:1.55}
+.sdt-fb.good{background:#F2FBF4;border:1.5px solid #CFE8D6;color:#3F6B4C}
+.sdt-fb.part{background:#FFFBF0;border:1.5px solid #E8D49C;color:#7A6435}
+.sdt-fb h4{font-family:var(--font-title);font-weight:400;font-size:15px;margin:0 0 5px}
+.sdt-fb ul{list-style:none;margin:0;padding:0}
+.sdt-fb li{position:relative;padding:0 0 0 17px;margin:3px 0 0}
+.sdt-fb li .sdt-ic{position:absolute;left:0;top:0}
+.sdt-fb .sdt-ko{display:block;margin-top:2px;font-size:11.5px;color:var(--ink-soft)}
+.sdt-fb .sdt-model{margin:8px 0 0;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.8);border:1.5px dashed #CFE8D6;font-size:12.5px;color:#3F6B4C}
+.sdt-fb .sdt-model b{display:block;font-family:var(--font-title);font-weight:400;font-size:11.5px;margin:0 0 2px}
+.sdt-saved{margin:9px 0 0;font-size:11.5px;line-height:1.5;color:#3F7352}
+.sdt-saved.warn{color:#A4566A}
+@media (min-width:700px){
+  .sdt-bankhead{display:grid;grid-template-columns:165px 1fr 190px;gap:10px;padding:0 50px 0 11px;margin:0 0 3px;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faint)}
+  .sdt-row{display:grid;grid-template-columns:165px 1fr 190px;align-items:start;gap:10px;padding:10px 50px 10px 11px}
+  .sdt-row .sdt-type{justify-self:start}
+  .sdt-row .sdt-en{margin:0}
+  .sdt-row .sdt-ko{margin:0}
+}
+
 /* ---------- 🖨️ Spelling Bee Print Study Sheet — US Letter 가로 1장 ----------
    아이패드 Safari 는 window.open 새 창을 팝업으로 막아서, 인쇄 전용 영역(#spellPrintSheet)을
    미리 두고 window.print() 만 불러요. 화면에서는 display:none, @media print 에서만 이 종이만 보여요.
@@ -1308,9 +1379,10 @@ main{padding-top:2px}
   .tabs{gap:4px;padding:5px;border-radius:18px}
   .tab{flex:1 1 calc(22% - 4px);min-height:40px;padding:0 4px;font-size:12.5px;border-radius:12px;gap:4px}
   .tab .ico{font-size:15px}
-  /* 📚 Vocab: Study · Quiz · Reading · Spelling Bee — 네 개라서 두 줄로 접어요 */
+  /* 📚 Vocab: Study · Quiz · Reading · Spelling Bee · Show, Don't Tell — 다섯 개라서 3+2로 접어요 */
   .vocab-modes{flex-wrap:wrap;gap:4px}
-  .vocab-mode{flex:1 1 calc(50% - 4px);font-size:13px;min-height:42px;gap:4px}
+  .vocab-mode{flex:1 1 calc(33% - 4px);font-size:12.5px;min-height:42px;gap:3px}
+  .vocab-mode span[aria-hidden]{font-size:13px}
 }
 @media (max-width:380px){
   .brand h1{font-size:18px}
@@ -1453,7 +1525,7 @@ main{padding-top:2px}
     <section class="panel" id="panel-vocab" aria-label="Daily vocabulary">
       <div class="card vocab-card">
         <h2><span class="h2-emoji" aria-hidden="true">📚</span>Vocabulary</h2>
-        <p class="card-sub">20 new words every day at 12:00 PM. Study them as cards, take the 20-question quiz, read the passage — or try the 🐝 Spelling Bee with 10 challenge words.</p>
+        <p class="card-sub">20 new words every day at 12:00 PM. Study them as cards, take the 20-question quiz, read the passage, try the 🐝 Spelling Bee — or write with ✏️ Show, Don't Tell.</p>
 
         <div class="vocab-top">
           <div class="vocab-kids" id="vocabKids" role="group" aria-label="Choose a kid"></div>
@@ -1474,11 +1546,12 @@ main{padding-top:2px}
         </div>
         <p class="vocab-histhint" id="vocabHistHint" hidden></p>
 
-        <div class="vocab-modes" id="vocabModes" role="group" aria-label="Study, quiz, reading or spelling bee">
+        <div class="vocab-modes" id="vocabModes" role="group" aria-label="Study, quiz, reading, spelling bee or writing">
           <button class="vocab-mode" type="button" data-vmode="study" aria-pressed="true"><span aria-hidden="true">📖</span> Study</button>
           <button class="vocab-mode" type="button" data-vmode="quiz" aria-pressed="false"><span aria-hidden="true">📝</span> Quiz</button>
           <button class="vocab-mode" type="button" data-vmode="reading" aria-pressed="false"><span aria-hidden="true">📖</span> Reading</button>
           <button class="vocab-mode" type="button" data-vmode="spellingbee" aria-pressed="false"><span aria-hidden="true">🐝</span> Spelling Bee</button>
+          <button class="vocab-mode" type="button" data-vmode="showtell" aria-pressed="false"><span aria-hidden="true">✏️</span> Show, Don't Tell</button>
         </div>
 
         <div id="vocabStudy">
@@ -1524,6 +1597,8 @@ main{padding-top:2px}
           </div>
           <div id="spellingBody"></div>
         </div>
+
+        <div id="vocabShowTell" hidden></div>
 
         <p class="vocab-foot" id="vocabFoot">Stella · Wordly Wise 4 (Grade 4) · Luna · Grade 2</p>
       </div>
@@ -2679,6 +2754,24 @@ function sharedSignature(st){
   }catch(e){ return ''; }
 }
 
+/* ✏️ Show, Don't Tell — 원격에 그날 주제가 없으면(모르는 기기가 다시 쓴 경우)
+   이 기기에 있던 주제를 지키고, 한 번 다시 올려요. */
+var remoteSdtRestored = false;
+function remoteVocabFor(remote){
+  var rv = isObject(remote.vocab) ? remote.vocab : state.vocab;
+  if(!isObject(rv)) return state.vocab;
+  var mine = isObject(state.vocab) ? state.vocab : null;
+  if(mine && isObject(mine.showDontTell) && !isObject(rv.showDontTell) &&
+     String(rv.date || '') === String(mine.date || '')){
+    var out = {};
+    Object.keys(rv).forEach(function(k){ out[k] = rv[k]; });
+    out.showDontTell = mine.showDontTell;
+    remoteSdtRestored = true;
+    return out;
+  }
+  return rv;
+}
+
 /* 원격 schedule을 그대로 쓰되, 휴강(skipDates)을 모르는 예전 버전 기기가 전체를 다시 써도
    이 기기에 적어둔 휴강이 사라지지 않게 지켜요. 지켜낸 경우에는 원격에도 다시 올려요. */
 var remoteSkipRestored = false;
@@ -2760,6 +2853,7 @@ function applyRemote(remote){
     remoteDailyRestored = false;
     remoteWeekdayRestored = false;
     remoteSpellRestored = false;
+    remoteSdtRestored = false;
     var next = normalize({
       version: SCHEMA_VERSION,
       allowance: isObject(remote.allowance) ? remote.allowance : state.allowance,
@@ -2782,7 +2876,7 @@ function applyRemote(remote){
       timer: isObject(remote.timer) ? remote.timer : state.timer,
       alarm: isObject(remote.alarm) ? remote.alarm : state.alarm,
       /* 📚 단어장은 원격에 있을 때만 따라가요 — 단어를 모르는 기기가 지우지 않게요 */
-      vocab: isObject(remote.vocab) ? remote.vocab : state.vocab,
+      vocab: remoteVocabFor(remote),
       settings: state.settings,
       ui: state.ui,
       meta: { updatedAt: num(remote.updatedAt, 0) || Date.now() }
@@ -2794,7 +2888,7 @@ function applyRemote(remote){
        String(remote.vocab.date || '') === String(next.vocab.date || '')){
       remoteSpellRestored = true;
     }
-    var restoredSkip = remoteSkipRestored || remoteDailyRestored || remoteWeekdayRestored || remoteSpellRestored;
+    var restoredSkip = remoteSkipRestored || remoteDailyRestored || remoteWeekdayRestored || remoteSpellRestored || remoteSdtRestored;
     state = next;
     /* 다른 기기에서 받은 목록에 어제 날짜 체크가 남아 있으면 여기서도 한 번 접어요.
        (오늘 날짜 체크는 그대로 두고, 접었을 때만 원격에도 다시 올려요 — 무한 루프 없음) */
@@ -2809,6 +2903,7 @@ function applyRemote(remote){
     remoteDailyRestored = false;
     remoteWeekdayRestored = false;
     remoteSpellRestored = false;
+    remoteSdtRestored = false;
     if(restoredSkip || rolloverFixed) setTimeout(function(){ if(!sync.applying) queuePush(); }, 800);
     if(same && !rolloverFixed){ sync.applying = wasApplying; return; }
     renderAll();
@@ -4636,7 +4731,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.7</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.8</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -5599,6 +5694,11 @@ function normalizeVocab(raw, fallback){
   if(!bee && isObject(fallback) && String(fallback.date || '') === date){
     bee = vocabSpellAll(fallback.spellingBee);
   }
+  /* ✏️ Show, Don't Tell 도 같은 방식 — 구버전 기기가 다시 써도 같은 날 주제는 지켜요 */
+  var sdtDay = sdtNormalize(src ? src.showDontTell : null);
+  if(!sdtDay && isObject(fallback) && String(fallback.date || '') === date){
+    sdtDay = sdtNormalize(fallback.showDontTell);
+  }
   if(!date && !stella.length && !luna.length && isObject(fallback)){
     return {
       date: /^\d{4}-\d{2}-\d{2}$/.test(String(fallback.date || '')) ? String(fallback.date) : '',
@@ -5606,11 +5706,12 @@ function normalizeVocab(raw, fallback){
       stella: Array.isArray(fallback.stella) ? fallback.stella : [],
       luna: Array.isArray(fallback.luna) ? fallback.luna : [],
       reading: vocabReadingAll(fallback.reading),
-      spellingBee: vocabSpellAll(fallback.spellingBee)
+      spellingBee: vocabSpellAll(fallback.spellingBee),
+      showDontTell: sdtNormalize(fallback.showDontTell)
     };
   }
   return { date: date, updatedAt: Math.round(num(src && src.updatedAt, 0)), stella: stella, luna: luna,
-    reading: vocabReadingAll(src ? src.reading : null), spellingBee: bee };
+    reading: vocabReadingAll(src ? src.reading : null), spellingBee: bee, showDontTell: sdtDay };
 }
 function vocabPayload(){
   var v = (state && state.vocab) || {};
@@ -5624,6 +5725,8 @@ function vocabPayload(){
   if(isObject(v.reading)) out.reading = v.reading;
   /* 🐝 스펠링 비 도전 단어도 같은 이유로 함께 보냅니다 */
   if(isObject(v.spellingBee)) out.spellingBee = v.spellingBee;
+  /* ✏️ Show, Don't Tell 그날 주제도 함께 — 다른 기기의 저장이 지우지 않도록요 */
+  if(isObject(v.showDontTell)) out.showDontTell = v.showDontTell;
   return out;
 }
 function vocabRootUrl(){
@@ -5942,7 +6045,7 @@ function renderVocab(){
   if(vocab.kid !== 'Stella' && vocab.kid !== 'Luna'){
     vocab.kid = (state && state.ui && state.ui.kid === 'Luna') ? 'Luna' : 'Stella';
   }
-  if(vocab.tab !== 'quiz' && vocab.tab !== 'reading' && vocab.tab !== 'spellingbee') vocab.tab = 'study';
+  if(vocab.tab !== 'quiz' && vocab.tab !== 'reading' && vocab.tab !== 'spellingbee' && vocab.tab !== 'showtell') vocab.tab = 'study';
   var kidsBox = document.getElementById('vocabKids');
   if(kidsBox){
     kidsBox.innerHTML = [['Stella', '4th grade'], ['Luna', '2nd grade']].map(function(k){
@@ -5963,7 +6066,7 @@ function renderVocab(){
   var dateSr = document.getElementById('vocabDate');
   if(dateSr) dateSr.textContent = dayBusy ? 'Loading…' : vocabDateText();
   var countEl = document.getElementById('vocabCount');
-  if(countEl){
+  if(countEl && vocab.tab !== 'showtell'){
     var beeN = 0;
     if(vocab.tab === 'spellingbee'){
       var vv = vocabViewVocab() || {};
@@ -5988,10 +6091,12 @@ function renderVocab(){
   var quiz = document.getElementById('vocabQuiz');
   var read = document.getElementById('vocabReading');
   var spellBox = document.getElementById('vocabSpelling');
+  var sdtBox = document.getElementById('vocabShowTell');
   if(study) study.hidden = vocab.tab !== 'study';
   if(quiz) quiz.hidden = vocab.tab !== 'quiz';
   if(read) read.hidden = vocab.tab !== 'reading';
   if(spellBox) spellBox.hidden = vocab.tab !== 'spellingbee';
+  if(sdtBox) sdtBox.hidden = vocab.tab !== 'showtell';
   var hide = document.getElementById('vocabHide');
   if(hide){
     hide.setAttribute('aria-pressed', vocab.mode ? 'true' : 'false');
@@ -6037,6 +6142,11 @@ function renderVocab(){
     renderSpelling();
     return;
   }
+  if(vocab.tab === 'showtell'){
+    /* ✏️ 오늘 주제가 없어도 내장 풀이 있어서 단어 로딩과 상관없이 바로 보여 줘요 */
+    renderShowTell();
+    return;
+  }
   if(dayBusy || dayFail){
     box.innerHTML = vocabDayMsgHTML(dayBusy, dayFail);
     return;
@@ -6049,6 +6159,723 @@ function renderVocab(){
     return;
   }
   box.innerHTML = list.map(vocabItemHTML).join('');
+}
+
+/* =========================================================
+   ✏️ Show, Don't Tell — 느낌은 말하지 않고 보여 주는 글쓰기
+   · 주제 12개(감정 8 · 행동/장면 4)를 아이가 직접 골라요.
+     오늘의 주제(날짜 순서)가 기본으로 선택돼요.
+   · Firebase: familyDashboard/v1/vocab.showDontTell = { date, topic, ideaBank, steps }
+     그날 데이터가 없거나 예전 날짜면 아래 내장 풀이 날짜 순서대로 대신 쓰여요.
+   · 저장한 글: familyDashboard/writingLogs/{date}/{kid}.json
+     ※ v1(할 일·용돈·채팅…) 안에 두면 sync.ref.set() 이 통째로 다시 쓸 때 지워지므로
+       사진첩처럼 v1 바깥에 따로 둬요 — todos·allowance·vocab 은 건드리지 않아요.
+   ========================================================= */
+var SDT_STEP_LABELS = ['Short Sentence', 'Add an Action', 'Add the Situation', 'Add Sensory & Details'];
+var SDT_POOL = (function(){
+  var raw = [
+    { id: 'happy', emoji: '😊', title: 'Happy / Excited', ko: '행복한 · 신나는',
+      tell: 'She was happy.', tellKo: '그녀는 행복했다.',
+      tellWords: ['happy', 'glad', 'excited', 'joyful', 'cheerful'],
+      bank: [
+        ['Smiling face', '웃는 표정', 'She smiled from ear to ear.', '입이 귀에 걸리도록 웃었다.'],
+        ['Bursting out laughing', '크게 웃기', 'She burst out laughing.', '그녀는 웃음을 터뜨렸다.'],
+        ['Jumping for joy', '신나서 뛰기', 'She jumped up and down.', '그녀는 신나서 폴짝폴짝 뛰었다.'],
+        ['Sparkling eyes', '반짝이는 눈빛', 'Her eyes sparkled with joy.', '그녀의 눈이 기쁨으로 반짝였다.'],
+        ['Clapping hands', '박수 치기', 'She clapped her hands excitedly.', '그녀는 신나서 손뼉을 쳤다.'],
+        ['Hugging a friend', '친구와 안기', 'She hugged her friend tightly.', '그녀는 친구를 꼭 안았다.'],
+        ['Humming a song', '콧노래 부르기', 'She hummed a happy song.', '그녀는 즐겁게 콧노래를 불렀다.'],
+        ['Skipping down the street', '깡챡뛰며 걷기', 'She skipped down the street.', '그녀는 거리에서 깡챡깡챡 뛰며 걸었다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One feeling, one action.', '느낌 하나, 행동 하나로 시작해요.', 'She smiled.', '그녀는 웃었다.'],
+        ['Add an Action', '행동 추가하기', 'What did her body do next? Use and.', '이어서 몸이 한 행동을 and 로 붙여요.', 'She smiled and jumped up and down.', '그녀는 웃으며 폴짝폴짝 뛰었다.'],
+        ['Add the Situation', '상황 추가하기', 'When? Where? Why? Use when / while / after.', '언제·어디서·왜인지 when·while·after 로 붙여요.', 'She smiled and jumped up and down when she saw her best friend.', '그녀는 가장 친한 친구를 보고 웃으며 폴짝폴짝 뛰었다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Eyes, voice, heart, breath — plus one small detail.', '눈빛·목소리·심장·입김 같은 감각과 작은 디테일을 더해요.', 'Her eyes sparkled with joy as she ran toward her best friend and gave her a big hug.', '그녀는 눈을 반짝이며 가장 친한 친구에게 달려가 꼭 안아 주었다.']
+      ] },
+    { id: 'scared', emoji: '😨', title: 'Scared / Frightened', ko: '무서운 · 겁먹은',
+      tell: 'He was scared.', tellKo: '그는 무서웠다.',
+      tellWords: ['scared', 'afraid', 'frightened', 'terrified', 'fearful'],
+      bank: [
+        ['Wide eyes', '눈이 커짐', 'His eyes went wide as saucers.', '그의 눈이 접시처럼 커졌다.'],
+        ['Freezing in place', '얼어붙은 몸', 'He froze and could not move his feet.', '그는 얼어붙어 발을 움직일 수 없었다.'],
+        ['Trembling hands', '떨리는 손', 'His hands shook as he held the flashlight.', '손전등을 든 손이 떨렸다.'],
+        ['Racing heart', '두근거리는 심장', 'His heart pounded like a drum.', '심장이 북처럼 쿵쾅거렸다.'],
+        ['Hiding under the blanket', '담요 밑에 숨기', 'He hid under the blanket and peeked out.', '그는 담요 밑에 숨고 몰래 밖을 내다봤다.'],
+        ['Shaking voice', '떨리는 목소리', 'His voice came out in a tiny squeak.', '목소리가 새된 소리로 나왔다.'],
+        ['Grabbing a hand', '손 꼭 잡기', "He grabbed his sister's hand and held on tight.", '여동생의 손을 꼭 잡았다.'],
+        ['Whispering', '속삭이기', 'He whispered, "Is anyone there?"', '그는 "거기 누구 있어?" 하고 속삭였다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One feeling, one action.', '느낌 하나, 행동 하나로 시작해요.', 'He froze.', '그는 얼어붙었다.'],
+        ['Add an Action', '행동 추가하기', 'What did his body do next? Use and.', '이어서 몸이 한 행동을 and 로 붙여요.', 'He froze and his hands began to shake.', '그는 얼어붙었고 손이 떨리기 시작했다.'],
+        ['Add the Situation', '상황 추가하기', 'What made him feel it? Use when / while.', '무엇 때문에 그랬는지 when·while 로 붙여요.', 'He froze and his hands began to shake when he heard a loud bang in the closet.', '옷장에서 쾅 소리가 나자 그는 얼어붙었고 손이 떨리기 시작했다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Heart, breath, eyes — show the feeling inside his body.', '심장·숨·눈으로 몸속 느낌을 보여 줘요.', 'His heart pounded like a drum as he hid under the blanket and peeked out with wide eyes.', '심장이 북처럼 쿵쾅거리는 가운데, 그는 담요 밑에 숨고 커다란 눈으로 밖을 내다봤다.']
+      ] },
+    { id: 'nervous', emoji: '😬', title: 'Nervous / Worried', ko: '긴장되는 · 걱정되는',
+      tell: 'She was nervous.', tellKo: '그녀는 긴장했다.',
+      tellWords: ['nervous', 'worried', 'anxious', 'uneasy', 'jittery'],
+      bank: [
+        ['Biting her lip', '입술 깨물기', 'She bit her lip and stared at the door.', '그녀는 입술을 깨물며 문을 바라봤다.'],
+        ['Twisting her sleeve', '소매 비틀기', 'Her fingers kept twisting her sleeve.', '손가락이 소매를 계속 비틀었다.'],
+        ['Butterflies in her stomach', '배 속 나비', 'Butterflies danced in her stomach.', '배 속에서 나비가 팔랑거렸다.'],
+        ['Bouncing knee', '무릎 떨기', 'Her knee bounced up and down under the desk.', '책상 밑에서 무릎이 계속 떨렸다.'],
+        ['Checking the clock', '시계 보기', 'She checked the clock for the fifth time.', '그녀는 다섯 번째로 시계를 봤다.'],
+        ['Sweaty palms', '축축한 손바닥', 'Her palms felt sweaty around the pencil.', '연필을 쥔 손바닥이 축축했다.'],
+        ['Pacing the hallway', '복도에서 왔다 갔다', 'She walked up and down the hallway, counting her steps.', '그녀는 복도에서 걸음을 세며 왔다 갔다 했다.'],
+        ['Rehearsing in a whisper', '속으로 연습', 'She whispered her speech one more time.', '그녀는 발표를 다시 한번 속으로 중얼거렸다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One feeling, one action.', '느낌 하나, 행동 하나로 시작해요.', 'She waited.', '그녀는 기다렸다.'],
+        ['Add an Action', '행동 추가하기', 'What did her body do while she waited?', '기다리는 동안 몸이 한 행동을 붙여요.', 'She waited and bit her lip.', '그녀는 입술을 깨물며 기다렸다.'],
+        ['Add the Situation', '상황 추가하기', 'Where and when was it? Use while / before.', '어디서 언제였는지 while·before 로 붙여요.', 'She waited and bit her lip while the other kids went up one by one.', '다른 아이들이 하나씩 앞으로 나가는 동안 그녀는 입술을 깨물며 기다렸다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Knees, palms, whispers — small body details.', '무릎·손바닥·속삭임 같은 작은 몸 디테일을 더해요.', 'Her knee bounced under the desk as she whispered her speech and checked the clock for the fifth time.', '책상 밑에서 무릎이 떨리는 가운데, 그녀는 발표를 속으로 중얼거리고 다섯 번째로 시계를 봤다.']
+      ] },
+    { id: 'angry', emoji: '😠', title: 'Angry / Frustrated', ko: '화난 · 속상한',
+      tell: 'He was angry.', tellKo: '그는 화가 났다.',
+      tellWords: ['angry', 'mad', 'frustrated', 'furious', 'annoyed'],
+      bank: [
+        ['Clenched fists', '주먹 쥐기', 'He clenched his fists until his knuckles turned white.', '그는 주먹을 꽉 쥐어 손가락 관절이 하얗게 질렸다.'],
+        ['Stomping feet', '발 구르기', 'He stomped up the stairs.', '그는 계단을 쿵쿵 밟으며 올라갔다.'],
+        ['Loud sigh', '큰 한숨', 'He let out a loud sigh and crossed his arms.', '그는 큰 한숨을 쉬며 팔짱을 꼈다.'],
+        ['Slamming the door', '문 쾅 닫기', 'He slammed the door behind him.', '그는 뒤에 있는 문을 쾅 닫았다.'],
+        ['Red cheeks', '빨개진 볼', 'His cheeks turned red like a tomato.', '볼이 토마토처럼 빨개졌다.'],
+        ['Talking through his teeth', '이 악물고 말하기', 'He said through his teeth, "That is not fair."', '그는 이를 악물고 "그건 불공평해"라고 말했다.'],
+        ['Dropping his pencil', '연필 툭 던지기', 'He dropped his pencil on the desk with a thump.', '그는 연필을 책상에 툭 던졌다.'],
+        ['Counting to ten', '열까지 세기', 'He counted to ten and took a deep breath.', '그는 열까지 세고 깊게 숨을 들이쉬었다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One feeling, one action.', '느낌 하나, 행동 하나로 시작해요.', 'He frowned.', '그는 얼굴을 찌푸렸다.'],
+        ['Add an Action', '행동 추가하기', 'What did his body do next?', '이어서 몸이 한 행동을 붙여요.', 'He frowned and stomped up the stairs.', '그는 얼굴을 찌푸리며 계단을 쿵쿵 올라갔다.'],
+        ['Add the Situation', '상황 추가하기', 'What happened first? Use after / because.', '무슨 일이 있었는지 after·because 로 붙여요.', 'He frowned and stomped up the stairs after his little brother broke his tower.', '남동생이 쌓은 탑을 무너뜨리자 그는 얼굴을 찌푸리며 계단을 쿵쿵 올라갔다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Face, fists, voice — let the reader feel it.', '얼굴·주먹·목소리로 독자가 느끼게 해요.', 'His cheeks turned red as he clenched his fists, dropped his pencil, and said through his teeth, "That is not fair."', '볼이 빨개진 채로 그는 주먹을 쥐고 연필을 툭 던지며 이를 악물고 말했다. "그건 불공평해."']
+      ] },
+    { id: 'freezing', emoji: '🥶', title: 'Freezing / Cold', ko: '추운 · 얼어붙을 듯한',
+      tell: 'She was cold.', tellKo: '그녀는 추웠다.',
+      tellWords: ['cold', 'freezing', 'chilly', 'frozen', 'icy'],
+      bank: [
+        ['Shivering', '오들오들 떨기', 'She shivered from head to toe.', '그녀는 머리부터 발끝까지 오들오들 떨었다.'],
+        ['Blue lips', '파랗게 변한 입술', 'Her lips turned blue in the wind.', '찬 바람에 입술이 파랗게 변했다.'],
+        ['Chattering teeth', '딱딱거리는 이', 'Her teeth chattered so hard she could not talk.', '이가 너무 딱딱거려 말을 할 수 없었다.'],
+        ['White puffs of breath', '하얀 입김', 'Her breath came out in white puffs.', '입김이 하얗게 나왔다.'],
+        ['Rubbing her hands', '손 비비기', 'She rubbed her hands together and blew on them.', '그녀는 두 손을 비비고 후 불었다.'],
+        ['Numb fingers', '감각 없는 손가락', 'Her fingers felt stiff and numb.', '손가락이 뻣뻣하고 감각이 없었다.'],
+        ['Pulling her coat tight', '코트 여미기', 'She pulled her coat tight around her neck.', '그녀는 코트를 목까지 여몄다.'],
+        ['Curling up by the fire', '난로 옆에 웅크리기', 'She curled up into a small ball by the fire.', '그녀는 난로 옆에서 몸을 작게 웅크렸다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One feeling, one action.', '느낌 하나, 행동 하나로 시작해요.', 'She shivered.', '그녀는 떨었다.'],
+        ['Add an Action', '행동 추가하기', 'What did she do about it?', '그 느낌에 대해 무슨 행동을 했나요?', 'She shivered and blew on her hands.', '그녀는 떨면서 두 손에 후 불었다.'],
+        ['Add the Situation', '상황 추가하기', 'Where was she? Use while / outside.', '어디에 있었는지 while 로 붙여요.', 'She shivered and blew on her hands while she waited for the bus.', '버스를 기다리는 동안 그녀는 떨면서 두 손에 후 불었다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Teeth, breath, coat — sounds and feelings.', '이·입김·코트로 소리와 느낌을 더해요.', 'Her teeth chattered and her breath came out in white puffs as she pulled her coat tight and stamped her feet.', '이가 딱딱거리고 입김이 하얗게 나오는 가운데, 그녀는 코트를 여미고 발을 구르며 뛰었다.']
+      ] },
+    { id: 'sad', emoji: '😢', title: 'Sad / Disappointed', ko: '슬픈 · 서운한',
+      tell: 'She was sad.', tellKo: '그녀는 슬펐다.',
+      tellWords: ['sad', 'disappointed', 'upset', 'unhappy', 'gloomy'],
+      bank: [
+        ['Drooping head', '고개 떨어뜨리기', 'Her head dropped and she stared at her shoes.', '그녀는 고개를 떨어뜨리고 자기 신발만 바라봤다.'],
+        ['Tears rolling', '눈물 흐르기', 'A tear rolled down her cheek and she wiped it away quickly.', '눈물 한 방울이 볼을 타고 흘러내렸고 그녀는 재빨리 닦았다.'],
+        ['Quiet voice', '작은 목소리', 'Her voice was so quiet I could barely hear her.', '목소리가 너무 작아서 거의 들리지 않았다.'],
+        ['Slumping shoulders', '축 처진 어깨', 'Her shoulders slumped as she walked away.', '그녀는 축 처진 어깨로 걸어갔다.'],
+        ['Staring at the ripped page', '찢어진 종이 바라보기', 'She stared at her ripped drawing and sighed.', '그녀는 찢어진 그림을 바라보며 한숨 쉬었다.'],
+        ['Sitting alone', '혼자 앉아 있기', 'She sat alone by the window and hugged her knees.', '그녀는 창가에 혼자 앉아 무릎을 안았다.'],
+        ['Pushing her food around', '음식 굴리기', 'She pushed her food around the plate.', '그녀는 접시 위의 음식을 데굴데굴 굴리기만 했다.'],
+        ['Heavy feet', '무거운 발걸음', 'Her feet felt heavy as she walked home.', '집으로 가는 발걸음이 무거웠다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One feeling, one action.', '느낌 하나, 행동 하나로 시작해요.', 'She sighed.', '그녀는 한숨을 쉬었다.'],
+        ['Add an Action', '행동 추가하기', 'What did she do next?', '이어서 무엇을 했나요?', 'She sighed and looked at the ground.', '그녀는 한숨을 쉬며 바닥을 내려다봤다.'],
+        ['Add the Situation', '상황 추가하기', 'What happened? Use when / after.', '무슨 일이 있었는지 when·after 로 붙여요.', 'She sighed and looked at the ground when she saw her ripped drawing.', '찢어진 자기 그림을 보자 그녀는 한숨을 쉬며 바닥을 내려다봤다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Tears, shoulders, voice — small and quiet.', '눈물·어깨·목소리로 조용히 보여 줘요.', 'A tear rolled down her cheek as she sat alone by the window with her shoulders slumped.', '축 처진 어깨로 창가에 혼자 앉아 있는데 눈물이 볼을 타고 흘러내렸다.']
+      ] },
+    { id: 'proud', emoji: '🏆', title: 'Proud / Confident', ko: '뿌듯한 · 자신감 있는',
+      tell: 'He was proud.', tellKo: '그는 뿌듯했다.',
+      tellWords: ['proud', 'confident', 'brave', 'sure'],
+      bank: [
+        ['Standing tall', '어깨 펴고 서기', 'He stood up tall and stuck out his chest.', '그는 키를 쭉 펴고 가슴을 내밀었다.'],
+        ['Chin up', '턱 들기', 'He lifted his chin and looked straight at her.', '그는 턱을 들고 그녀를 똑바로 바라봤다.'],
+        ['Big grin', '활작 웃기', 'He gave the biggest grin on the stage.', '그는 무대에서 가장 크게 웃었다.'],
+        ['Holding up his work', '작품 들어 보이기', 'He held up his painting for everyone to see.', '그는 모두가 볼 수 있게 그림을 높이 들었다.'],
+        ['Firm handshake', '힘 있는 악수', 'He shook her hand with a firm grip.', '그는 힘있게 악수했다.'],
+        ['Clear voice', '또박또박한 목소리', 'He spoke slowly and clearly without looking down.', '그는 고개 숙이지 않고 또박또박 천천히 말했다.'],
+        ['Victory dance', '승리 춤', 'He did a little victory dance on the way home.', '그는 집에 오는 길에 작은 승리 춤을 췄다.'],
+        ['Loud high five', '힘찬 하이파이브', 'He gave his teammate a loud high five.', '그는 동료와 힘차게 하이파이브했다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One feeling, one action.', '느낌 하나, 행동 하나로 시작해요.', 'He smiled.', '그는 웃었다.'],
+        ['Add an Action', '행동 추가하기', 'How did his body stand?', '몸을 어떻게 세웠나요?', 'He smiled and stood up tall.', '그는 웃으며 어깨를 쭉 폈다.'],
+        ['Add the Situation', '상황 추가하기', 'When did it happen? Use when.', '언제였는지 when 으로 붙여요.', 'He smiled and stood up tall when the teacher called his name.', '선생님이 이름을 부르자 그는 웃으며 어깨를 쭉 폈다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Chin, painting, high five — show it.', '턱·작품·하이파이브로 보여 줘요.', 'He lifted his chin, held up his painting for everyone to see, and gave his friend a loud high five.', '그는 턱을 들고 모두가 볼 수 있게 그림을 높이 든 채 친구와 힘차게 하이파이브했다.']
+      ] },
+    { id: 'surprised', emoji: '😲', title: 'Surprised / Shocked', ko: '놀란 · 깜짝 놀란',
+      tell: 'She was surprised.', tellKo: '그녀는 놀랐다.',
+      tellWords: ['surprised', 'shocked', 'amazed', 'astonished'],
+      bank: [
+        ['Mouth open', '입 벌리기', 'Her mouth fell open.', '그녀는 입을 딱 벌렸다.'],
+        ['Jumping back', '뒤로 움쯔 물러나기', 'She jumped back and knocked over her chair.', '그녀는 움쯔 뒤로 물러나다 의자를 쓰러뜨렸다.'],
+        ['Round eyes', '동그래진 눈', 'Her eyes grew round and wide.', '그녀의 눈이 동그랗게 커졌다.'],
+        ['Hands over her mouth', '입 가리기', 'She clapped her hands over her mouth.', '그녀는 두 손으로 입을 가렸다.'],
+        ['Blinking twice', '눈 깜박이기', 'She blinked and looked again.', '그녀는 눈을 깜박이고 다시 바라봤다.'],
+        ['Speechless', '말이 안 나오기', 'For a second she could not say a word.', '잠시 동안 그녀는 아무 말도 할 수 없었다.'],
+        ['Gasping', '헉 하고 숨 들이키기', 'She gasped and pointed at the box.', '그녀는 헉 하고 상자를 가리켰다.'],
+        ['Stopping mid-step', '걸음 멈추기', 'She stopped with one foot in the air.', '그녀는 한 발을 든 채 멈줬다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One feeling, one action.', '느낌 하나, 행동 하나로 시작해요.', 'She stopped.', '그녀는 멈줬다.'],
+        ['Add an Action', '행동 추가하기', 'What happened to her face?', '얼굴에 무슨 일이 일어났나요?', 'She stopped and her mouth fell open.', '그녀는 멈추고 입을 딱 벌렸다.'],
+        ['Add the Situation', '상황 추가하기', 'What did she see? Use when.', '무엇을 보았는지 when 으로 붙여요.', 'She stopped and her mouth fell open when the box began to move.', '상자가 움직이기 시작하자 그녀는 멈추고 입을 딱 벌렸다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Eyes, hands, a step back.', '눈·손·뒤로 물러나는 발을 더해요.', 'Her eyes grew round as she clapped her hands over her mouth and stepped back from the moving box.', '눈이 동그랗게 커지고, 그녀는 입을 두 손으로 가린 채 움직이는 상자에서 뒤로 물러났다.']
+      ] },
+    { id: 'rushing', emoji: '🏃', title: 'Rushing / In a Hurry', ko: '급하게 서두르는',
+      tell: 'He was in a hurry.', tellKo: '그는 급했다.',
+      tellWords: ['hurry', 'hurried', 'rushing', 'fast', 'quick', 'late'],
+      bank: [
+        ['Glancing at the clock', '시계 힐끗 보기', 'He glanced at the clock and bit his lip.', '그는 시계를 힐끗 보고 입술을 깨물었다.'],
+        ['Stuffing his backpack', '가방에 밀어넣기', 'He shoved his books into his backpack without zipping it.', '그는 지퍼도 채우지 않고 책을 가방에 밀어넣었다.'],
+        ['Toast in his mouth', '입에 토스트 물기', 'He grabbed a piece of toast and took one bite on the way out.', '그는 토스트를 집어 나가면서 한 입 베어 물었다.'],
+        ['One shoe on', '신발 한 짝 신기', 'He hopped on one foot while pulling on his sneaker.', '그는 신발을 신으며 한 발로 깡챡 뛰었다.'],
+        ['Two steps at a time', '계단 두 칸씩', 'He took the stairs two at a time.', '그는 계단을 두 칸씩 뛰어 내려갔다.'],
+        ['Breathless words', '헐떡이는 말', 'He panted, "Wait for me!"', '그는 "나 좀 기다려!" 하고 헐떡였다.'],
+        ['Feet slapping the sidewalk', '보도에 짝짝 소리', 'His feet slapped the sidewalk as he ran for the bus.', '버스를 향해 뛰는 그의 발이 보도에 짝짝 소리를 냈다.'],
+        ['Backpack bouncing', '가방이 흔들리기', 'His backpack bounced on his back with every step.', '걸음마다 가방이 등에서 흔들렸다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One action, one detail.', '행동 하나, 디테일 하나로 시작해요.', 'He ran.', '그는 뛰었다.'],
+        ['Add an Action', '행동 추가하기', 'What else did he do at the same time?', '동시에 무슨 일을 했나요?', 'He ran and pulled on his sneaker.', '그는 뛰면서 운동화를 신었다.'],
+        ['Add the Situation', '상황 추가하기', 'Why? What was waiting? Use while.', '왜 급했는지 while 로 붙여요.', 'He ran and pulled on his sneaker while the school bus waited at the corner.', '스쿨버스가 모퉁이에서 기다리는 동안 그는 뛰면서 운동화를 신었다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Sound and rhythm — panting, bouncing, slapping.', '소리와 리듬 — 헐떡임·흔들림·짝짝 소리.', 'He panted "Wait for me!" as he took the stairs two at a time with his backpack bouncing behind him.', '가방이 뒤에서 흔들리는 채로 계단을 두 칸씩 뛰며 그는 "나 좀 기다려!" 하고 헐떡였다.']
+      ] },
+    { id: 'sneaking', emoji: '🤫', title: 'Sneaking / Quiet', ko: '살금살금 조용한',
+      tell: 'She walked quietly.', tellKo: '그녀는 조용히 걸었다.',
+      tellWords: ['quiet', 'quietly', 'silent', 'sneaky', 'sneak'],
+      bank: [
+        ['Tiptoeing', '발끝으로 걷기', 'She tiptoed across the wooden floor.', '그녀는 나무 바닥을 발끝으로 걸었다.'],
+        ['Holding her breath', '숨 참기', 'She held her breath and did not move.', '그녀는 숨을 참고 꼼짝하지 않았다.'],
+        ['Turning the knob slowly', '문손잡이 천천히 돌리기', 'She turned the doorknob a tiny bit at a time.', '그녀는 문손잡이를 조금씩 돌렸다.'],
+        ['Listening ears', '귀 기울이기', 'She froze and listened to the floor creak.', '그녀는 멈춰 서서 삐걱대는 바닥 소리를 들었다.'],
+        ['One-eye peek', '한쪽 눈으로 몰래 보기', 'She peeked around the corner with one eye.', '그녀는 벽 모퉁이로 한쪽 눈만 내밀어 살펴봤다.'],
+        ['Whispering', '속삭이기', 'She whispered, "Shh, follow me."', '그녀는 "쉿, 따라와" 하고 속삭였다.'],
+        ['Sock feet on the stairs', '양말 발로 계단 오르기', 'Her socks slid softly on the stairs.', '양말을 신은 발이 계단을 사뿐히 밟았다.'],
+        ['Crouching behind the couch', '소파 뒤에 몸 숙이기', 'She crouched low behind the couch.', '그녀는 소파 뒤에 낮게 몸을 숙였다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One action, one detail.', '행동 하나, 디테일 하나로 시작해요.', 'She crept in.', '그녀는 살금살금 들어왔다.'],
+        ['Add an Action', '행동 추가하기', 'What did she move or close?', '무엇을 옮기거나 닫았나요?', 'She crept in and closed the door slowly.', '그녀는 살금살금 들어와 문을 천천히 닫았다.'],
+        ['Add the Situation', '상황 추가하기', 'Who must not wake up? Use while.', '누가 깨면 안 되는지 while 로 붙여요.', 'She crept in and closed the door slowly while the baby was sleeping.', '아기가 자고 있는 동안 그녀는 살금살금 들어와 문을 천천히 닫았다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Breath, socks, soft sounds.', '숨·양말·사뿐한 소리를 더해요.', 'She held her breath and tiptoed across the wooden floor, her socks sliding softly on the stairs.', '그녀는 숨을 참고 나무 바닥을 발끝으로 걸었고, 양말을 신은 발이 계단에서 사뿐히 미끄러졌다.']
+      ] },
+    { id: 'focusing', emoji: '🎻', title: 'Focusing / Trying Hard', ko: '집중해서 열심히 하는',
+      tell: 'She practiced hard.', tellKo: '그녀는 열심히 연습했다.',
+      tellWords: ['hard', 'focus', 'focused', 'concentrating', 'effort'],
+      bank: [
+        ['Biting her lip', '입술 깨물기', 'She bit her lip and started the same line again.', '그녀는 입술을 깨물고 같은 부분을 다시 시작했다.'],
+        ['Counting the beats out loud', '박자 소리 내어 세기', 'She counted the beats out loud, one and two and three.', '그녀는 박자를 소리 내어 세었다.'],
+        ['Shaking out her hands', '손 털기', 'She shook out her hands and tried one more time.', '그녀는 손을 털고 한 번 더 해 봤다.'],
+        ['Tapping her pencil', '연필 톡톡 치기', 'She stared at the math problem and tapped her pencil.', '그녀는 연필을 톡톡 치며 수학 문제를 노려봤다.'],
+        ['Erasing the whole line', '한 줄 다 지우기', 'She erased the whole line and wrote it again.', '그녀는 한 줄을 다 지우고 다시 썼다.'],
+        ['Not looking up', '고개 안 들기', 'She did not look up when her mom called.', '엄마가 불러도 그녀는 고개를 들지 않았다.'],
+        ['Sweat on her forehead', '이마에 땀', 'A drop of sweat ran down her forehead.', '이마에 땀 한 방울이 흘렀다.'],
+        ['A small smile at the end', '마지막의 작은 미소', 'When she finally hit the high note, a small smile appeared.', '마침내 높은 음을 내자 작은 미소가 번졌다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One action, one detail.', '행동 하나, 디테일 하나로 시작해요.', 'She tried.', '그녀는 해 봤다.'],
+        ['Add an Action', '행동 추가하기', 'What did she do right after?', '바로 이어서 무엇을 했나요?', 'She tried and erased the line again.', '그녀는 해 보고 그 줄을 다시 지웠다.'],
+        ['Add the Situation', '상황 추가하기', 'Why again? Use because.', '왜 다시 했는지 because 로 붙여요.', 'She tried and erased the line again because the note did not sound right.', '음이 이상하게 들려서 그녀는 해 보고 그 줄을 다시 지웠다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Voice, hands, time — show the effort.', '목소리·손·시간으로 애쓰는 모습을 보여 줘요.', 'She bit her lip, counted the beats out loud, and did not look up when her mom called.', '그녀는 입술을 깨물고 박자를 소리 내어 세었으며, 엄마가 불러도 고개를 들지 않았다.']
+      ] },
+    { id: 'hungry', emoji: '😋', title: 'Hungry / Delicious', ko: '배고픈 · 맛있게 먹는',
+      tell: 'He was very hungry.', tellKo: '그는 너무 배고픘다.',
+      tellWords: ['hungry', 'delicious', 'tasty', 'yummy', 'starving'],
+      bank: [
+        ['Growling stomach', '꼬르록 소리', 'His stomach growled so loudly that everyone laughed.', '배에서 꼬르록 소리가 크게 나 모두 웃었다.'],
+        ['Sniffing the air', '냄새 맡기', 'He sniffed the air and followed the smell to the kitchen.', '그는 냄새를 맡으며 부엌까지 따라갔다.'],
+        ['Leaning over the pot', '냄비 들여다보기', 'He leaned over the pot and took a deep breath.', '그는 냄비 위로 몸을 숙이고 깊게 숨을 들이쉬었다.'],
+        ['Big bite', '크게 베어 물기', 'He took a big bite and closed his eyes.', '그는 크게 한 입 베어 물고 눈을 감았다.'],
+        ['Licking the spoon', '숟가락 핥기', 'He licked the spoon clean.', '그는 숟가락을 깨끗이 핥았다.'],
+        ['Second helping', '두 번째 접시', 'He held out his plate for more before he finished.', '다 먹기도 전에 접시를 내밀었다.'],
+        ['Patting his tummy', '배 두드리기', 'He patted his tummy and leaned back in his chair.', '그는 배를 두드리며 의자에 기대앉았다.'],
+        ['Rubbing his hands', '손 비비기', 'He rubbed his hands together when he saw the pizza.', '피자를 보자 그는 두 손을 비볐다.']
+      ],
+      steps: [
+        ['Short Sentence', '짧은 문장', 'One action, one detail.', '행동 하나, 디테일 하나로 시작해요.', 'He ate.', '그는 먹었다.'],
+        ['Add an Action', '행동 추가하기', 'How did he eat?', '어떻게 먹었나요?', 'He ate and took a big bite.', '그는 크게 한 입 베어 물며 먹었다.'],
+        ['Add the Situation', '상황 추가하기', 'What came out of the oven? Use when.', '무엇이 나왔는지 when 으로 붙여요.', 'He ate and took a big bite when the pizza came out of the oven.', '오븐에서 피자가 나오자 그는 크게 한 입 베어 물며 먹었다.'],
+        ['Add Sensory & Details', '감각과 묘사 추가하기', 'Smell, sound, eyes closing — show it.', '냄새·소리·감은 눈으로 보여 줘요.', 'His stomach growled as he sniffed the air, licked the spoon clean, and held out his plate for more.', '냄새를 맡으며 숟가락을 깨끗이 핥고 다시 접시를 내미는데 배에서 꼬르록 소리가 났다.']
+      ] }
+  ];
+  return raw.map(function(t){
+    return {
+      id: t.id, emoji: t.emoji, title: t.title, ko: t.ko, tell: t.tell, tellKo: t.tellKo,
+      tellWords: t.tellWords.slice(),
+      bank: t.bank.map(function(r){ return { type: r[0], typeKo: r[1], en: r[2], ko: r[3] }; }),
+      steps: t.steps.map(function(r, i){
+        return { n: i + 1, label: r[0] || SDT_STEP_LABELS[i] || '', labelKo: r[1] || '',
+          sub: r[2] || '', subKo: r[3] || '', example: r[4], exampleKo: r[5] };
+      })
+    };
+  });
+})();
+/* 오늘(2026-12-10) 주제가 풀의 첫 번째 — 날짜가 바뀌면 그다음 주제로 넘어가요 */
+var SDT_ANCHOR = '2026-12-10';
+var sdt = { kid: '', date: '', topicId: '', hideKo: false, drafts: {}, examples: {}, fb: null,
+  edition: 0, sig: '', saving: false, savedOk: 0, savedAt: 0, savedErr: '', remoteKey: '', remote: null };
+
+function sdtDayNum(key){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+  if(!m) return NaN;
+  return Math.round(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+}
+function sdtPoolTopic(id){
+  var key = String(id || '');
+  for(var i = 0; i < SDT_POOL.length; i++){
+    if(SDT_POOL[i].id === key) return SDT_POOL[i];
+  }
+  return null;
+}
+/* 날짜에 맞는 내장 주제 — 하루에 하나씩 순서대로 돌아가요 */
+function sdtBuiltinFor(date){
+  var a = sdtDayNum(SDT_ANCHOR), d = sdtDayNum(date || todayKey());
+  var n = SDT_POOL.length;
+  var i = isNaN(a) || isNaN(d) ? 0 : ((d - a) % n + n) % n;
+  return SDT_POOL[i];
+}
+/* Firebase에 그날 주제가 있으면 읽어요 (모양이 다르면 조용히 무시) */
+function sdtNormalize(raw){
+  if(!isObject(raw)) return null;
+  /* Firebase 모양 { topic, ideaBank, steps } 과 이미 다듬은 모양 { id, bank, steps } 둘 다 받아요
+     (vocabPayload 로 다른 기기에 보낼 때는 다듬은 모양이 그대로 실려요) */
+  var t = isObject(raw.topic) ? raw.topic : raw;
+  var id = t ? String(t.id || '').trim().slice(0, 40) : '';
+  if(!id) return null;
+  var bankSrc = Array.isArray(raw.ideaBank) ? raw.ideaBank : (Array.isArray(raw.bank) ? raw.bank : []);
+  var bank = bankSrc.map(function(r){
+    if(!isObject(r)) return null;
+    var en = String(r.text || r.en || '').trim().slice(0, 200);
+    if(!en) return null;
+    return { type: String(r.type || '').trim().slice(0, 40), typeKo: String(r.typeKo || '').trim().slice(0, 40),
+      en: en, ko: String(r.ko || r.meaning || '').trim().slice(0, 200) };
+  }).filter(function(x){ return !!x; }).slice(0, 10);
+  var steps = (Array.isArray(raw.steps) ? raw.steps : []).map(function(r, i){
+    if(!isObject(r)) return null;
+    var ex = String(r.example || r.text || r.sentence || '').trim().slice(0, 300);
+    if(!ex) return null;
+    return { n: i + 1, label: String(r.label || '').trim().slice(0, 40), labelKo: String(r.labelKo || '').trim().slice(0, 40),
+      sub: String(r.sub || r.hint || '').trim().slice(0, 160), subKo: String(r.subKo || r.hintKo || '').trim().slice(0, 160),
+      example: ex, exampleKo: String(r.exampleKo || '').trim().slice(0, 300) };
+  }).filter(function(x){ return !!x; }).slice(0, 4);
+  if(!bank.length || steps.length < 2) return null;
+  return { id: id, emoji: String(t.emoji || '').slice(0, 8), title: String(t.title || '').trim().slice(0, 60),
+    ko: String(t.ko || t.titleKo || '').trim().slice(0, 60), tell: String(raw.tell || t.tell || '').trim().slice(0, 160),
+    tellKo: String(raw.tellKo || '').trim().slice(0, 160),
+    tellWords: (Array.isArray(raw.tellWords) ? raw.tellWords : []).map(function(w){
+      return String(w || '').trim().toLowerCase().slice(0, 24);
+    }).filter(function(w){ return !!w; }).slice(0, 10),
+    bank: bank, steps: steps };
+}
+function sdtLiveTopic(){
+  var v = vocabViewVocab() || {};
+  return sdtNormalize(v.showDontTell);
+}
+/* 내장 주제에 Firebase 값을 알맞게 덮어 씌우기 (라벨 같은 빈 칸은 내장 값으로) */
+function sdtMerge(base, live){
+  var out = {};
+  Object.keys(base).forEach(function(k){ out[k] = base[k]; });
+  out.id = live.id;
+  if(live.emoji) out.emoji = live.emoji;
+  if(live.title) out.title = live.title;
+  if(live.ko) out.ko = live.ko;
+  if(live.tell) out.tell = live.tell;
+  if(live.tellKo) out.tellKo = live.tellKo;
+  if(live.tellWords && live.tellWords.length) out.tellWords = live.tellWords;
+  out.bank = live.bank.map(function(r, i){
+    var b = base.bank[i] || {};
+    return { type: r.type || b.type || '', typeKo: r.typeKo || b.typeKo || '', en: r.en, ko: r.ko || b.ko || '' };
+  });
+  out.steps = live.steps.map(function(r, i){
+    var b = base.steps[i] || base.steps[base.steps.length - 1] || {};
+    return { n: i + 1, label: r.label || b.label || SDT_STEP_LABELS[i] || '', labelKo: r.labelKo || b.labelKo || '',
+      sub: r.sub || b.sub || '', subKo: r.subKo || b.subKo || '', example: r.example, exampleKo: r.exampleKo || b.exampleKo || '' };
+  });
+  return out;
+}
+function sdtCurrentId(){
+  if(sdt.topicId && sdtPoolTopic(sdt.topicId)) return sdt.topicId;
+  var live = sdtLiveTopic();
+  if(live) return live.id;
+  return sdtBuiltinFor(sdt.date || todayKey()).id;
+}
+function sdtCurrentTopic(){
+  var id = sdtCurrentId();
+  var live = sdtLiveTopic();
+  var base = sdtPoolTopic(id);
+  if(!base && live && live.id === id) return live;
+  base = base || sdtBuiltinFor(sdt.date || todayKey());
+  if(live && live.id === base.id) return sdtMerge(base, live);
+  return base;
+}
+function sdtWordCount(text){
+  var t = String(text || '').replace(/[“”"'’]/g, ' ').trim();
+  if(!t) return 0;
+  return t.split(/\s+/).filter(function(w){ return /[A-Za-z0-9]/.test(w); }).length;
+}
+function sdtStoreKey(){
+  return 'vocab_sdt_' + String(sdt.kid || 'stella').toLowerCase() + '_' + (sdt.date || 'today') + '_' + (sdt.topicId || 'default');
+}
+function sdtStore(){
+  try{
+    localStorage.setItem(sdtStoreKey(), JSON.stringify({ drafts: sdt.drafts, examples: sdt.examples,
+      hideKo: !!sdt.hideKo, savedAt: sdt.savedOk || sdt.savedAt || 0 }));
+  }catch(e){}
+}
+function sdtLoadDrafts(){
+  sdt.drafts = { 1: '', 2: '', 3: '', 4: '' };
+  sdt.examples = {};
+  var raw = '';
+  try{ raw = localStorage.getItem(sdtStoreKey()) || ''; }catch(e){}
+  if(raw){
+    try{
+      var o = JSON.parse(raw);
+      if(isObject(o)){
+        if(isObject(o.drafts)){
+          [1, 2, 3, 4].forEach(function(n){ sdt.drafts[n] = String(o.drafts[n] || '').slice(0, 400); });
+        }
+        if(isObject(o.examples)){
+          Object.keys(o.examples).forEach(function(k){ if(o.examples[k]) sdt.examples[k] = true; });
+        }
+        sdt.savedAt = Math.round(num(o.savedAt, 0));
+        return;
+      }
+    }catch(e){}
+  }
+  /* 이 기기에 쓴 글이 없으면 Firebase에 저장해 둔 글을 불러와 이어 쓸 수 있게 해요 */
+  if(isObject(sdt.remote) && Array.isArray(sdt.remote.steps)){
+    sdt.remote.steps.forEach(function(s){
+      if(!isObject(s)) return;
+      var n = Math.round(num(s.n, 0));
+      if(n >= 1 && n <= 4) sdt.drafts[n] = String(s.text || '').slice(0, 400);
+    });
+  }
+}
+function sdtLogUrl(){
+  if(state && state.settings && state.settings.localOnly) return '';
+  var url = String((state && state.settings && state.settings.firebaseUrl) || DEFAULT_FIREBASE_URL)
+    .trim().replace(/\/+$/, '');
+  return url + '/familyDashboard/writingLogs/' + (sdt.date || todayKey()) + '/' + String(sdt.kid || 'Stella').toLowerCase();
+}
+function sdtLoadRemote(){
+  var key = (sdt.date || '') + '|' + (sdt.kid || '');
+  if(sdt.remoteKey === key) return;
+  sdt.remoteKey = key;
+  sdt.remote = null;
+  var url = sdtLogUrl();
+  if(!url || typeof fetch !== 'function') return;
+  fetch(url + '.json', { cache: 'no-store' }).then(function(res){
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function(json){
+    if(sdt.remoteKey !== key) return;
+    if(isObject(json) && num(json.savedAt, 0)){
+      sdt.remote = json;
+      sdt.savedAt = Math.max(sdt.savedAt || 0, Math.round(num(json.savedAt, 0)));
+      /* 방금 불러온 글로 빈 칸을 채워요 (쓰던 글이 있으면 그대로) */
+      var anyLocal = [1, 2, 3, 4].some(function(n){ return !!String(sdt.drafts[n] || '').trim(); });
+      if(!anyLocal) sdtLoadDrafts();
+      sdtPaintSaved();
+      if(sdt.sig) { sdt.edition++; renderShowTell(); }
+    }
+  }).catch(function(){});
+}
+function sdtSwitch(kid, date){
+  sdt.kid = kid;
+  sdt.date = date;
+  var savedTopic = '';
+  try{ savedTopic = localStorage.getItem('vocab_sdt_topic_' + String(kid).toLowerCase() + '_' + String(date)) || ''; }catch(e){}
+  sdt.topicId = sdtPoolTopic(savedTopic) ? savedTopic : '';
+  sdt.fb = null; sdt.savedOk = 0; sdt.savedAt = 0; sdt.savedErr = '';
+  sdt.remote = null; sdt.remoteKey = '';
+  sdtLoadDrafts();
+  sdtLoadRemote();
+  sdt.edition++;
+  sdt.sig = '';
+}
+function sdtPickTopic(id){
+  if(!sdtPoolTopic(id)) return;
+  sdt.topicId = id;
+  try{ localStorage.setItem('vocab_sdt_topic_' + String(sdt.kid).toLowerCase() + '_' + String(sdt.date), id); }catch(e){}
+  sdt.fb = null;
+  sdt.examples = {};
+  sdt.drafts = { 1: '', 2: '', 3: '', 4: '' };
+  sdt.savedAt = 0; sdt.savedOk = 0;
+  sdtLoadDrafts();
+  sdt.edition++;
+  renderShowTell();
+}
+function sdtCopyFrom(n){
+  var prev = String(sdt.drafts[n - 1] || '').trim();
+  if(!prev){ toast('Write Step ' + (n - 1) + ' first ✏️'); return; }
+  sdt.drafts[n] = prev;
+  sdtStore();
+  sdt.edition++;
+  renderShowTell();
+  var ta = document.getElementById('sdtIn' + n);
+  if(ta){ ta.focus(); try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){} }
+  toast('Copied Step ' + (n - 1) + ' — now make it longer ✏️');
+}
+function sdtToggleExample(n){
+  sdt.examples[n] = !sdt.examples[n];
+  sdtStore();
+  sdt.edition++;
+  renderShowTell();
+}
+function sdtSaySentence(text){
+  var s = String(text || '').trim();
+  if(!s) return;
+  vocabSay(s, { rate: 0.92 });
+}
+function sdtChipsHTML(curId, todayId){
+  return SDT_POOL.map(function(p){
+    var on = p.id === curId;
+    return '<button class="sdt-chip" type="button" data-sdt-chip="' + p.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      '<span class="sc-e" aria-hidden="true">' + p.emoji + '</span>' +
+      '<span>' + esc(p.title.split(' / ')[0]) + '</span>' +
+      (p.id === todayId ? '<span class="sc-today">TODAY</span>' : '') +
+      '</button>';
+  }).join('');
+}
+function sdtBankHTML(t){
+  var rows = t.bank.map(function(r){
+    return '<div class="sdt-row' + (sdt.hideKo ? ' ko-hidden' : '') + '">' +
+      '<span class="sdt-type">' + esc(r.type) + (r.typeKo ? '<i>' + esc(r.typeKo) + '</i>' : '') + '</span>' +
+      '<p class="sdt-en">' + esc(r.en) + '</p>' +
+      '<p class="sdt-ko">' + esc(r.ko) + '</p>' +
+      '<button class="sdt-say" type="button" data-sdt-say="' + esc(r.en) + '" aria-label="Hear the sentence"><span aria-hidden="true">🔊</span></button>' +
+      '</div>';
+  }).join('');
+  return '<div class="sdt-part">' +
+    '<div class="sdt-parthead"><h3>💡 Idea Bank</h3><span class="sdt-ko">다양하게 표현해 보기</span>' +
+      '<button class="btn ghost sm" type="button" data-sdt-hide aria-pressed="' + (sdt.hideKo ? 'true' : 'false') + '">' +
+      (sdt.hideKo ? '<span aria-hidden="true">👀</span> Show meanings' : '<span aria-hidden="true">🙈</span> Hide meanings') + '</button>' +
+    '</div>' +
+    (sdt.hideKo ? '' : '<div class="sdt-bankhead" aria-hidden="true"><span>Expression Type</span><span>English Sentence</span><span>Korean Meaning</span></div>') +
+    '<div class="sdt-bank">' + rows + '</div></div>';
+}
+function sdtStepsHTML(t){
+  var out = t.steps.map(function(s){
+    var n = s.n;
+    var val = String(sdt.drafts[n] || '');
+    var open = !!sdt.examples[n];
+    var ph = n === 1 ? 'Write a short sentence.' : 'Start from Step ' + (n - 1) + ' and make it longer.';
+    var wcN = sdtWordCount(val);
+    return '<div class="sdt-step" data-step="' + n + '">' +
+      '<div class="ss-head"><span class="ss-num" aria-hidden="true">' + n + '</span>' +
+        '<div><div class="ss-label">' + esc(s.label) + '</div>' +
+        '<div class="ss-sub">' + esc(s.sub) + (s.subKo ? ' <i>' + esc(s.subKo) + '</i>' : '') + '</div></div>' +
+        '<span class="ss-wc" id="sdtWc' + n + '">' + wcN + (wcN === 1 ? ' word' : ' words') + '</span></div>' +
+      '<textarea class="sdt-input" id="sdtIn' + n + '" data-sdt-input="' + n + '" rows="2" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" placeholder="' + esc(ph) + '">' + esc(val) + '</textarea>' +
+      '<div class="sdt-stepacts">' +
+        (n > 1 ? '<button class="btn ghost sm" type="button" data-sdt-copy="' + n + '"><span aria-hidden="true">📋</span> Copy from Step ' + (n - 1) + '</button>' : '') +
+        '<button class="btn ghost sm" type="button" data-sdt-ex="' + n + '" aria-pressed="' + (open ? 'true' : 'false') + '">' +
+          (open ? '<span aria-hidden="true">🙈</span> Hide example' : '<span aria-hidden="true">👀</span> Example') + '</button>' +
+      '</div>' +
+      (open ? '<div class="sdt-ex"><b>Example ' + n + '</b>' + esc(s.example) +
+        (s.exampleKo ? '<div class="sdt-exko">' + esc(s.exampleKo) + '</div>' : '') + '</div>' : '') +
+      '</div>';
+  }).join('');
+  return '<div class="sdt-part">' +
+    '<div class="sdt-parthead"><h3>🪜 Step-by-Step Builder</h3><span class="sdt-ko">문장을 조금씩 길게 만들어 보기</span></div>' +
+    out +
+    '<button class="btn primary sdt-check" type="button" data-sdt-check><span aria-hidden="true">✨</span> Check &amp; Save My Writing</button>' +
+    '<div id="sdtFeedback"></div>' +
+    '<div class="sdt-saved" id="sdtSaved" aria-live="polite"></div></div>';
+}
+function sdtTopicHTML(t){
+  return '<div class="sdt-topic">' +
+      '<div class="st-top"><span class="st-emoji" aria-hidden="true">' + esc(t.emoji || '✏️') + '</span>' +
+        '<div><div class="st-title">' + esc(t.title) + '</div><div class="st-ko">' + esc(t.ko) + '</div></div></div>' +
+      '<div class="sdt-tell"><span class="st-q">Tell: <b>“' + esc(t.tell) + '”</b>' +
+        (t.tellKo ? ' <span class="small muted">' + esc(t.tellKo) + '</span>' : '') + '</span>' +
+        '<span class="st-show"><b>Show it instead:</b> what we can see, hear and feel — without saying “' +
+          esc(String(t.tellWords[0] || '')) + '”.</span></div>' +
+    '</div>';
+}
+function renderShowTell(){
+  var box = document.getElementById('vocabShowTell');
+  if(!box) return;
+  var kid = (vocab.kid === 'Luna') ? 'Luna' : 'Stella';
+  var date = String(vocab.sel || '') || todayKey();
+  if(sdt.kid !== kid || sdt.date !== date) sdtSwitch(kid, date);
+  var t = sdtCurrentTopic();
+  var todayId = sdtBuiltinFor(date).id;
+  /* 그날 Firebase 주제가 도착하면 다시 그려야 해요 — 같은 주제 id 라도 내용이 다를 수 있어서요 */
+  var liveNow = sdtLiveTopic();
+  var dataTag = liveNow
+    ? ['L', liveNow.id, liveNow.bank.length, liveNow.steps.length,
+        String((liveNow.steps[liveNow.steps.length - 1] || {}).example || '').slice(0, 24)].join(':')
+    : 'B';
+  var sig = [kid, date, t.id, sdt.hideKo ? 1 : 0, sdt.edition, dataTag].join('|');
+  if(sdt.sig !== sig || !box.querySelector('#sdtSteps')){
+    sdt.sig = sig;
+    box.innerHTML = '<p class="sdt-lead">Tell the feeling, or <b>show</b> it. Pick a topic, borrow strong ideas from the 💡 Idea Bank, then build your own sentence one step at a time.</p>' +
+      '<div class="sdt-chips" id="sdtChips" role="group" aria-label="Choose a topic">' + sdtChipsHTML(t.id, todayId) + '</div>' +
+      sdtTopicHTML(t) + sdtBankHTML(t) + '<div id="sdtSteps">' + sdtStepsHTML(t) + '</div>';
+  }
+  var countEl = document.getElementById('vocabCount');
+  if(countEl) countEl.textContent = SDT_POOL.length + ' topics · ' + t.bank.length + ' ideas';
+  sdtPaintFeedback();
+  sdtPaintSaved();
+}
+/* ---------- ✨ Check & Save — 길이 변화·행동/감각·접속사·대문자/마침표·Tell 단어 ---------- */
+var SDT_ACTION_WORDS = ['smiled','laughed','jumped','ran','hugged','clapped','hummed','skipped','froze','shook','hid','peeked','grabbed','whispered',
+  'bit','twisted','bounced','checked','waited','paced','frowned','stomped','slammed','crossed','dropped','counted','shivered','blew','rubbed',
+  'curled','pulled','stamped','chattered','sighed','stared','wiped','slumped','sat','pushed','stood','lifted','held','gave','gripped',
+  'spoke','danced','stopped','opened','gasped','pointed','stepped','clapped','closed','erased','tapped','wrote','licked','patted',
+  'leaned','sniffed','ate','shoved','panted','hopped','tiptoed','crept','crouched','slid','listened','turned','shook'];
+var SDT_SENSE_WORDS = ['eyes','eye','face','cheeks','cheek','hands','hand','fingers','voice','heart','breath','lips','teeth','knees',
+  'shoulders','stomach','skin','ears','head','feet','forehead','palms','sweat','tears','mouth','throat','chest'];
+var SDT_CONNECTORS = ['when','while','as','because','with','after','before','until','so','and','then','if','although'];
+function sdtHasWord(text, list){
+  var low = ' ' + String(text || '').toLowerCase().replace(/[^a-z\s]/g, ' ') + ' ';
+  for(var i = 0; i < list.length; i++){
+    if(low.indexOf(' ' + list[i] + ' ') >= 0) return true;
+  }
+  return false;
+}
+function sdtTellHits(text, words){
+  var low = ' ' + String(text || '').toLowerCase().replace(/[^a-z\s]/g, ' ') + ' ';
+  var hits = [];
+  (words || []).forEach(function(w){
+    var k = String(w || '').toLowerCase().replace(/[^a-z]/g, '');
+    if(k && low.indexOf(' ' + k + ' ') >= 0 && hits.indexOf(k) < 0) hits.push(k);
+  });
+  return hits;
+}
+function sdtCheck(){
+  var t = sdtCurrentTopic();
+  var texts = [1, 2, 3, 4].map(function(n){ return String(sdt.drafts[n] || '').trim().slice(0, 400); });
+  if(!texts[3]){
+    sdt.fb = { kind: 'part', title: 'One more sentence to go ✏️', ko: 'Step 4(최종 문장)를 채우면 함께 살펴볼 수 있어요.',
+      items: [{ ok: false, text: 'Write your final sentence in Step 4. Start from Step 3 and add one sensory detail — eyes, voice, heart or breath.' }],
+      counts: texts.map(sdtWordCount), tellHits: [] };
+    sdt.edition++;
+    renderShowTell();
+    return;
+  }
+  var counts = texts.map(sdtWordCount);
+  var final = texts[3];
+  var tellHits = sdtTellHits(final, t.tellWords);
+  var items = [];
+  /* 1) 길이 — Step 1보다 Step 4가 확실히 길어졌는지 */
+  var grew = counts[3] > counts[0] && counts[3] >= counts[1];
+  items.push(grew
+    ? { ok: true, text: 'Your sentence grew: ' + counts[0] + ' → ' + counts[3] + ' words. 길게 만드는 감각을 잡았어요!' }
+    : { ok: false, text: 'Step 4 is about as long as Step 1. Add one more detail — a sound, a face, or a small action.' });
+  /* 2) 행동 동사 */
+  var hasAction = sdtHasWord(final, SDT_ACTION_WORDS) || /\b[A-Za-z]{3,}(ed|ing)\b/.test(final);
+  items.push(hasAction
+    ? { ok: true, text: 'You showed an action. 행동이 보여요.' }
+    : { ok: false, text: 'Add an action verb — what did her face or body do? (smiled, ran, shook, hugged)' });
+  /* 3) 감각·몸의 디테일 */
+  var hasSense = sdtHasWord(final, SDT_SENSE_WORDS);
+  items.push(hasSense
+    ? { ok: true, text: 'You added a body or sense detail. 감각 묘사가 들어갔어요.' }
+    : { ok: false, text: 'Add one sensory detail — eyes, voice, heart, breath, cheeks (눈·목소리·심장·입김).' });
+  /* 4) 접속사 — 상황을 붙였는지 */
+  var hasJoiner = sdtHasWord(final, SDT_CONNECTORS) || sdtHasWord(texts[2], SDT_CONNECTORS);
+  items.push(hasJoiner
+    ? { ok: true, text: 'You connected the situation with “when / while / as / because”. 상황을 붙였어요.' }
+    : { ok: false, text: 'Try joining two ideas with when, while or because — so we know when it happened.' });
+  /* 5) 대문자·마침표 */
+  var capOk = /^[A-Z]/.test(final);
+  var endOk = /[.!?]\s*$/.test(final);
+  items.push((capOk && endOk)
+    ? { ok: true, text: 'Capital letter at the start and a period at the end. 깔끔해요!' }
+    : { ok: false, text: (!capOk ? 'Start with a capital letter. ' : '') + (!endOk ? 'End with a period.' : '') });
+  /* 6) Tell 단어를 직접 쓰지 않았는지 — 이 모드의 핵심 */
+  items.push(tellHits.length
+    ? { ok: false, text: 'Tip: you wrote “' + tellHits.join('”, “') + '”. Try replacing it with what her face or body did — smiling, jumping, sparkling eyes.' }
+    : { ok: true, text: 'Great job showing without using the Tell word “' + String(t.tellWords[0] || '') + '”!' });
+  var okN = items.filter(function(i){ return i.ok; }).length;
+  var kind = okN >= items.length ? 'good' : (okN >= 4 ? 'part' : 'part');
+  var title = okN >= items.length ? 'Beautiful showing! ✨'
+    : (tellHits.length ? 'Almost there — take out the Tell word 🌟' : 'Great showing — a few small touches left 🌱');
+  sdt.fb = { kind: kind, title: title, items: items, counts: counts, tellHits: tellHits, words: counts[3] };
+  sdtSaveLocal();
+  sdtSaveRemote(t, texts, counts, tellHits);
+  sdt.edition++;
+  renderShowTell();
+  var fb = document.getElementById('sdtFeedback');
+  if(fb && fb.scrollIntoView) try{ fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }catch(e){}
+}
+function sdtSaveLocal(){
+  sdt.savedOk = Date.now();
+  sdtStore();
+}
+function sdtSaveRemote(t, texts, counts, tellHits){
+  var url = sdtLogUrl();
+  sdt.savedErr = '';
+  if(!url || typeof fetch !== 'function'){ sdtPaintSaved(); return; }
+  sdt.saving = true;
+  var body = {
+    kid: sdt.kid, date: sdt.date, topicId: t.id,
+    topic: { id: t.id, title: t.title, ko: t.ko, emoji: t.emoji },
+    tell: t.tell,
+    steps: texts.map(function(x, i){
+      return { n: i + 1, label: (t.steps[i] && t.steps[i].label) || SDT_STEP_LABELS[i] || '', text: String(x || '').slice(0, 400) };
+    }),
+    wordCounts: counts,
+    tellFree: !tellHits.length,
+    savedAt: Date.now()
+  };
+  fetch(url + '.json', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(res){ if(!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then(function(){
+      sdt.saving = false; sdt.savedOk = Date.now(); sdt.savedErr = '';
+      sdt.remote = body; sdt.remoteKey = (sdt.date || '') + '|' + (sdt.kid || '');
+      sdtStore(); sdtPaintSaved();
+    })
+    .catch(function(){
+      sdt.saving = false;
+      sdt.savedErr = 'Could not send to Firebase';
+      sdtPaintSaved();
+    });
+}
+function sdtPaintFeedback(){
+  var box = document.getElementById('sdtFeedback');
+  if(!box) return;
+  var f = sdt.fb;
+  if(!f){ box.innerHTML = ''; return; }
+  var items = (f.items || []).map(function(it){
+    return '<li><span class="sdt-ic" aria-hidden="true">' + (it.ok ? '✅' : '💡') + '</span>' + esc(it.text) + '</li>';
+  }).join('');
+  var t = sdtCurrentTopic();
+  var model = f.kind === 'good'
+    ? '<div class="sdt-model"><b>Your showing sentence</b>' + esc(String(sdt.drafts[4] || '')) + '</div>'
+    : '<div class="sdt-model"><b>Model sentence</b>' + esc(String((t.steps[3] && t.steps[3].example) || '')) +
+      (t.steps[3] && t.steps[3].exampleKo ? '<div class="sdt-exko">' + esc(t.steps[3].exampleKo) + '</div>' : '') + '</div>';
+  box.innerHTML = '<div class="sdt-fb ' + (f.kind === 'good' ? 'good' : 'part') + '">' +
+      '<h4>' + esc(f.title) + '</h4>' +
+      (f.ko ? '<div class="sdt-ko">' + esc(f.ko) + '</div>' : '') +
+      '<ul>' + items + '</ul>' + model + '</div>';
+}
+function sdtPaintSaved(){
+  var el = document.getElementById('sdtSaved');
+  if(!el) return;
+  var ts = sdt.savedOk || sdt.savedAt;
+  if(sdt.saving){
+    el.className = 'sdt-saved';
+    el.textContent = '💾 Saving your writing…';
+    return;
+  }
+  if(sdt.savedErr){
+    el.className = 'sdt-saved warn';
+    el.textContent = 'Saved on this device only — ' + sdt.savedErr + '. Try again in a moment.';
+    return;
+  }
+  if(!ts){ el.className = 'sdt-saved'; el.textContent = ''; return; }
+  var label = '';
+  try{ label = hm(new Date(ts)); }catch(e){ label = ''; }
+  el.className = 'sdt-saved';
+  el.textContent = 'Saved' + (label ? ' at ' + label : '') + ' · Mom can see this on her phone 💛';
 }
 
 /* =========================================================
@@ -7856,7 +8683,7 @@ function bindEvents(){
     var b = e.target.closest ? e.target.closest('[data-vmode]') : null;
     if(!b) return;
     var mode = String(b.getAttribute('data-vmode') || '');
-    vocab.tab = (mode === 'quiz' || mode === 'reading' || mode === 'spellingbee') ? mode : 'study';
+    vocab.tab = (mode === 'quiz' || mode === 'reading' || mode === 'spellingbee' || mode === 'showtell') ? mode : 'study';
     if(vocab.tab !== 'spellingbee'){
       if(spell.auto){ clearTimeout(spell.auto); spell.auto = 0; }
       spellStopAudio();
@@ -7953,6 +8780,41 @@ function bindEvents(){
   $('#spellingBody').addEventListener('submit', function(e){
     e.preventDefault();
     spellCheck();
+  });
+
+  /* ✏️ 단어장 Show, Don't Tell */
+  $('#vocabShowTell').addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var chip = t.closest('[data-sdt-chip]');
+    if(chip){ sdtPickTopic(chip.getAttribute('data-sdt-chip')); return; }
+    var say = t.closest('[data-sdt-say]');
+    if(say){ sdtSaySentence(say.getAttribute('data-sdt-say')); return; }
+    if(t.closest('[data-sdt-hide]')){
+      sdt.hideKo = !sdt.hideKo;
+      sdtStore();
+      sdt.edition++;
+      renderShowTell();
+      return;
+    }
+    var cp = t.closest('[data-sdt-copy]');
+    if(cp){ sdtCopyFrom(Number(cp.getAttribute('data-sdt-copy'))); return; }
+    var ex = t.closest('[data-sdt-ex]');
+    if(ex){ sdtToggleExample(Number(ex.getAttribute('data-sdt-ex'))); return; }
+    if(t.closest('[data-sdt-check]')){ sdtCheck(); return; }
+  });
+  $('#vocabShowTell').addEventListener('input', function(e){
+    var el = e.target;
+    if(!el || !el.getAttribute) return;
+    var n = el.getAttribute('data-sdt-input');
+    if(!n) return;
+    sdt.drafts[n] = String(el.value || '').slice(0, 400);
+    sdtStore();
+    var wc = document.getElementById('sdtWc' + n);
+    if(wc){
+      var c = sdtWordCount(el.value);
+      wc.textContent = c + (c === 1 ? ' word' : ' words');
+    }
   });
 
   /* 📝 단어장 퀴즈 */
