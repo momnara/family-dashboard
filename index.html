@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Our Family">
 <meta name="description" content="Our family dashboard - allowance, to-do list, family calendar, daily vocabulary, photos, family chat and study timer">
-<meta name="app-version" content="1.12.9">
+<meta name="app-version" content="1.12.10">
+<!-- family-dashboard 1.12.10 · ✏️ My Summary 저장·첨삭 — Check & Save 로 아이가 쓴 요약을 familyDashboard/readingSubmissions/{date}/{kid}.json 에 저장하고, 그 자리에 Mom 이 적은 feedback 을 👩‍🏫 Teacher's Feedback 카드로 보여 줘요(문자열·객체 모두). Stella 안내에 main idea 한 문장 + because 로 이유 쓰기 추가 · 지난 첨삭은 지우지 않고 '이전 글에 대한 첨삭' 이라고 알림 · v1/todos/allowance/vocab 등은 건드리지 않음 — 2026-12-11 request -->
 <!-- family-dashboard 1.12.9 · 할 일: Stella 의 'English copywork' → 'Show, Don't Tell writing' (Luna 는 그대로) — 2026-12-10 request -->
 <!-- 1.12.8 · ✏️ Show, Don't Tell — 감정 8 · 행동/장면 4 주제를 아이가 직접 고르고, Idea Bank(표현 유형·영문 문장·🔊·한국어 뜻) → Step 1~4 문장 늘리기(📋 Copy from Step N-1 · 👀 Example) → ✨ Check & Save 로 행동·감각·접속사·대문자/마침표와 Tell 단어를 직접 썼는지까지 따뜻한 피드백. 저장 글은 familyDashboard/writingLogs/{date}/{kid}.json — 2026-12-10 request -->
 <title>Our Family Dashboard 🐥</title>
@@ -1154,6 +1155,42 @@ main{padding-top:2px}
 .sfb-model{margin:8px 0 0;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.78);border:1.5px solid #CFE8D6;color:#3F6B4C}
 .sfb-model b{display:block;font-family:var(--font-title);font-weight:400;font-size:12px;margin:0 0 2px}
 .sfb-tip{margin:7px 0 0;font-size:12px;color:var(--ink-soft)}
+.sfb-because{margin:7px 0 0;font-size:12px;line-height:1.5;color:#7A6435}
+.sfb-because.ok{color:#3F6B4C}
+
+/* ---------- 👩‍🏫 Teacher's Feedback (My Summary 아래) ---------- */
+.summary-saved{margin:9px 0 0;font-size:11.5px;line-height:1.5;color:#3F7352}
+.summary-saved.ok{color:#3F7352}
+.summary-saved.up{color:#8A6530}
+.summary-saved.warn{color:#A4566A}
+.summary-wait{margin:10px 0 0;padding:8px 10px;border-radius:11px;background:#F7F5FF;border:1.5px dashed #DED5F2;font-size:11.5px;line-height:1.5;color:#6A5A8C}
+.tfb{margin:12px 0 0;border:2px solid #F3D9A8;border-radius:18px;background:linear-gradient(170deg,#FFFCF2,#FFF7E6);padding:13px 14px 12px;box-shadow:0 2px 0 rgba(243,217,168,.55)}
+.tfb-head{display:flex;align-items:flex-start;gap:8px}
+.tfb-badge{flex:0 0 auto;width:32px;height:32px;border-radius:11px;background:#FFF1D4;border:1.5px solid #F0DCAE;display:grid;place-items:center;font-size:17px}
+.tfb-title{font-family:var(--font-title);font-size:16.5px;font-weight:400;color:#7A5820;margin:0;line-height:1.3}
+.tfb-sub{font-size:11.5px;color:#9A7B45;margin:2px 0 0;line-height:1.4}
+.tfb-sec{margin:10px 0 0;padding:9px 11px;border-radius:13px;background:rgba(255,255,255,.82);border:1.5px solid #F0E2C6}
+.tfb-sec.good{border-color:#D6E9D9;background:#FBFFFB}
+.tfb-sec.fix{border-color:#F3D7DE;background:#FFFBFC}
+.tfb-sec.why{border-color:#DCE5F6;background:#FAFCFF}
+.tfb-sec.model{border-color:#E3DAF2;background:#FDFBFF}
+.tfb-sec.next{border-color:#F0DFC6;background:#FFFDF7}
+.tfb-h{display:flex;align-items:center;gap:5px;font-family:var(--font-title);font-size:12.5px;font-weight:400;color:#8A6530;margin:0 0 4px}
+.tfb-p{margin:0;font-size:13px;line-height:1.6;color:#4A3D33}
+.tfb-ul{list-style:none;margin:0;padding:0}
+.tfb-ul li{position:relative;padding:0 0 0 14px;margin:3px 0 0;font-size:13px;line-height:1.55;color:#4A3D33}
+.tfb-ul li:before{content:'•';position:absolute;left:2px;top:0;color:#C9A96A}
+.tfb-fix{display:block}
+.tfb-fix s{color:#A4566A;text-decoration-thickness:1.5px}
+.tfb-arrow{color:#9A7B45;padding:0 5px}
+.tfb-fix b{color:#3F7352}
+.tfb-why{display:block;font-size:11.5px;color:#8A7A63;margin:1px 0 0}
+.tfb-kv{display:block;font-size:12.5px;line-height:1.55;color:#4A3D33}
+.tfb-kv b{font-family:var(--font-title);font-weight:400;color:#8A6530;margin-right:4px}
+.tfb-foot{margin:9px 0 0;font-size:11px;color:#9A7B45;text-align:right}
+.tfb-stale{margin:9px 0 0;padding:8px 10px;border-radius:11px;background:#FFF6F8;border:1.5px dashed #F3CDD6;font-size:11.5px;line-height:1.5;color:#8E4A5C}
+.tfb-refresh{margin:9px 0 0;width:100%;min-height:40px;border-radius:12px;border:1.5px solid #F0DCAE;background:#FFFDF7;color:#8A6530;font-family:inherit;font-size:12px;font-weight:700}
+.tfb-refresh:active{background:#FFF3DA}
 
 /* ---------- 🐝 Spelling Bee ---------- */
 .spell-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 9px}
@@ -4732,7 +4769,7 @@ function openSettings(){
         (isMom() ? '<button class="btn pink sm" type="button" id="resetBtn">Start over</button>' : '') +
       '</div>' +
     '</div>' +
-    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.9</p>' +
+    '<p class="small muted" style="text-align:center;margin-top:4px">Our Family Dashboard · v1.12.10</p>' +
     '<div class="modal-actions"><button class="btn primary" type="button" data-modal-close>Close</button></div>';
 
   openModal(html, {
@@ -7974,7 +8011,9 @@ window.addEventListener('afterprint', function(){
    틀린 문항은 정답을 바로 초록색으로 알려 주지 않고 💡 How to find it 팁으로
    지문에서 단서를 다시 찾게 하고, 🔄 Retry Wrong Ones 로 틀린 문항만 다시 풀어요. */
 var reading = { sig: '', kid: '', picks: {}, checked: false, retry: false, wrong: [], revealed: {}, round: 1,
-  summary: '', summaryRes: null, sampleOpen: false };
+  summary: '', summaryRes: null, sampleOpen: false,
+  sub: null, subKey: '', subSeq: 0, saving: false, savedOk: 0, savedAt: 0, savedErr: '',
+  fbSig: '', fbText: '' };
 
 function readingReset(){
   reading.picks = {};
@@ -7983,6 +8022,15 @@ function readingReset(){
   reading.wrong = [];
   reading.revealed = {};
   reading.round = 1;
+  /* 저장·첨삭 상태는 아이·날짜가 바뀔 때 새로 확인해요 */
+  reading.sub = null;
+  reading.subKey = '';
+  reading.saving = false;
+  reading.savedOk = 0;
+  reading.savedAt = 0;
+  reading.savedErr = '';
+  reading.fbSig = '';
+  reading.fbText = '';
   readingSummaryLoad();
 }
 /* 지금 이 문항을 고를 수 있는지 — 재시도 중에는 틀렸던 문항만 다시 골라요 */
@@ -8134,6 +8182,275 @@ function readingSummaryLoad(){
 function readingSummarySave(){
   try{ localStorage.setItem(readingSummaryStoreKey(), String(reading.summary || '').slice(0, 600)); }catch(e){}
 }
+/* ---------- ✍️ 저장 + 👩‍🏫 Teacher's Feedback ----------
+   아이가 쓴 요약을 Firebase 에 올려 Mom 이 읽고 첨삭할 수 있게요.
+     familyDashboard/readingSubmissions/{YYYY-MM-DD}/{kid}.json
+     { child, date, title, passageTitle, text, submittedAt, feedback }
+   feedback 은 Mom/Alice 가 그 자리에 적는 글 — 문자열이거나
+   { praise, fix, because, rewrite, next, note, teacher, updatedAt } 같은 객체예요.
+   PATCH 로 보내서 feedback 칸은 건드리지 않아요 — 아이가 다시 써도 Mom 의 첨삭은 남고,
+   대신 '이전 글에 대한 첨삭' 이라고 알려 줘요. v1.json·todos·allowance 는 쓰지 않아요. */
+function readingDateKey(){
+  /* 지금 화면에 보이는 지문의 날짜를 그대로 써요 — 날짜 선택이 비어 있어도 지문과 저장 날짜가 어긋나지 않게 */
+  var v = vocabViewVocab() || {};
+  return String(v.date || '') || String(vocab.sel || '') || String((state && state.vocab && state.vocab.date) || '') || todayKey();
+}
+function readingKidKey(){
+  return vocab.kid === 'Luna' ? 'luna' : 'stella';
+}
+function readingSubUrl(date, kidKey){
+  if(state && state.settings && state.settings.localOnly) return '';
+  var url = String((state && state.settings && state.settings.firebaseUrl) || DEFAULT_FIREBASE_URL)
+    .trim().replace(/\/+$/, '');
+  return url + '/familyDashboard/readingSubmissions/' + (date || readingDateKey()) + '/' + (kidKey || readingKidKey());
+}
+function readingLoadRemote(force){
+  var date = readingDateKey(), kidKey = readingKidKey();
+  var key = date + '|' + kidKey;
+  if(!force && reading.subKey === key) return;
+  if(!force){
+    reading.subKey = key;
+    reading.sub = null;
+    reading.saving = false;
+    reading.savedOk = 0;
+    reading.savedAt = 0;
+    reading.savedErr = '';
+  }
+  var url = readingSubUrl(date, kidKey);
+  if(!url || typeof fetch !== 'function') return;
+  var seq = ++reading.subSeq;
+  fetch(url + '.json', { cache: 'no-store' }).then(function(res){
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function(json){
+    if(seq !== reading.subSeq) return;
+    reading.sub = isObject(json) ? json : null;
+    reading.subKey = key;
+    reading.savedAt = Math.round(num(reading.sub && reading.sub.submittedAt, 0));
+    /* 첨삭이 새로 달렸을 때만 '이 첨삭이 어떤 글에 대한 것인지' 를 기억해요 —
+       아이가 고쳐 써도 Mom 의 첨삭이 마치 새 글에 대한 것처럼 보이지 않게요 */
+    var fbNow = reading.sub ? reading.sub.feedback : null;
+    var fbSig = (fbNow == null) ? '' : (typeof fbNow === 'string' ? fbNow : JSON.stringify(fbNow));
+    if(fbSig !== reading.fbSig){
+      reading.fbSig = fbSig;
+      reading.fbText = fbSig ? String(reading.sub.text || '') : '';
+    }
+    /* 이 기기에 쓰던 글이 없으면 Firebase 에 저장해 둔 글을 이어 쓸 수 있게요 */
+    if(reading.sub && typeof reading.sub.text === 'string' && !String(reading.summary || '').trim()){
+      reading.summary = String(reading.sub.text).slice(0, 600);
+      readingSummarySave();
+    }
+    renderReading();
+  }).catch(function(){
+    if(seq !== reading.subSeq) return;
+    reading.subKey = key;   /* 한 번 실패해도 매 렌더마다 다시 요청하지는 않아요 — 🔄 로 다시 확인 */
+  });
+}
+function readingSummarySubmit(){
+  var ta = document.getElementById('readingSummaryInput');
+  var text = String(ta ? ta.value : (reading.summary || '')).replace(/\s+/g, ' ').trim().slice(0, 600);
+  reading.summary = text;
+  readingSummarySave();
+  reading.savedErr = '';
+  /* 다섯 단어도 안 되는 짧은 글은 보내지 않아요 — 먼저 문장을 만들어요 */
+  if(readingSummaryWords(text) < 5){ readingPaintSaved(); return; }
+  var date = readingDateKey(), kidKey = readingKidKey();
+  var kid = kidKey === 'luna' ? 'Luna' : 'Stella';
+  var r = vocabReadingFor(kid);
+  var title = (r && r.title) ? String(r.title).slice(0, 120) : '';
+  var url = readingSubUrl(date, kidKey);
+  if(!url || typeof fetch !== 'function'){
+    reading.savedErr = 'not available here';
+    readingPaintSaved();
+    return;
+  }
+  var prev = reading.sub;
+  var body = { child: kid, date: date, title: title, passageTitle: title, text: text, submittedAt: Date.now() };
+  reading.saving = true;
+  readingPaintSaved();
+  fetch(url + '.json', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(res){ if(!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then(function(){
+      reading.saving = false;
+      reading.savedOk = Date.now();
+      reading.savedErr = '';
+      reading.sub = { child: kid, date: date, title: title, passageTitle: title, text: text,
+        submittedAt: body.submittedAt, feedback: (prev && prev.feedback != null) ? prev.feedback : null };
+      reading.subKey = date + '|' + kidKey;
+      renderReading();
+      toast('Saved! Mom can review your writing. 💛');
+      readingLoadRemote(true);   /* 다른 기기에서 쓴 첨삭까지 다시 확인해요 */
+    })
+    .catch(function(){
+      reading.saving = false;
+      reading.savedErr = 'send failed';
+      readingPaintSaved();
+    });
+}
+/* 쓴 글이 길면 입력칸도 같이 늘어나요 — 불러온 글의 뒷부분이 잘려 보이지 않게요 */
+function readingFitInput(){
+  var ta = document.getElementById('readingSummaryInput');
+  if(!ta || !ta.offsetParent) return;
+  ta.style.height = 'auto';
+  var h = ta.scrollHeight;
+  if(!h) return;
+  ta.style.height = Math.min(Math.max(h, 78), 260) + 'px';
+}
+function readingPaintSaved(){
+  var el = document.getElementById('readingSummarySaved');
+  if(!el) return;
+  var text = String(reading.summary || '').trim();
+  var saved = (reading.sub && typeof reading.sub.text === 'string') ? String(reading.sub.text).trim() : '';
+  if(reading.saving){ el.className = 'summary-saved'; el.textContent = '💾 Saving your writing…'; return; }
+  if(reading.savedErr){
+    el.className = 'summary-saved warn';
+    el.textContent = 'Saved on this device only — could not reach Firebase (' + reading.savedErr + '). Try again in a moment.';
+    return;
+  }
+  if(saved && text && saved !== text){
+    el.className = 'summary-saved up';
+    el.textContent = '✏️ You changed your writing — press Check & Save to send the new version.';
+    return;
+  }
+  if(reading.savedOk){ el.className = 'summary-saved ok'; el.textContent = '✅ Saved! Mom can review your writing.'; return; }
+  if(saved){ el.className = 'summary-saved ok'; el.textContent = '✅ Saved — Mom can review your writing.'; return; }
+  el.className = 'summary-saved';
+  el.textContent = '';
+}
+function readingFeedbackRefresh(){
+  readingLoadRemote(true);
+  toast('Checking for new feedback 👩‍🏫');
+}
+/* My Summary 아래 작은 도구들 — 숫자·글자 값을 카드로 바꿔요 */
+function tfbFirst(o, keys){
+  for(var i = 0; i < keys.length; i++){
+    var v = o ? o[keys[i]] : null;
+    if(v != null && String(v).trim() !== '') return v;
+  }
+  return null;
+}
+function tfbLabel(k){
+  var s = String(k || '').replace(/[_-]+/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
+function tfbText(v){
+  return esc(String(v == null ? '' : v)).replace(/\r?\n/g, '<br>');
+}
+function tfbWhen(v){
+  if(v == null || v === '') return '';
+  var t = (typeof v === 'number') ? v : Date.parse(String(v));
+  if(!isFinite(t) || !t) return '';
+  try{ return hm(new Date(t)); }catch(e){ return ''; }
+}
+function tfbFixHTML(it){
+  var from = tfbFirst(it, ['from', 'wrong', 'before', 'original', 'instead']);
+  var to = tfbFirst(it, ['to', 'right', 'correct', 'corrected', 'after', 'use']);
+  var why = tfbFirst(it, ['why', 'note', 'reason', 'explain', 'comment', 'because']);
+  return '<span class="tfb-fix"><s>' + esc(String(from == null ? '' : from)) + '</s>' +
+    '<span class="tfb-arrow" aria-hidden="true">→</span><b>' + esc(String(to == null ? '' : to)) + '</b></span>' +
+    (why != null ? '<span class="tfb-why">' + tfbText(why) + '</span>' : '');
+}
+function tfbValueHTML(v){
+  if(v == null) return '';
+  if(Array.isArray(v)){
+    return '<ul class="tfb-ul">' + v.map(function(it){
+      if(isObject(it) && (it.from != null || it.wrong != null || it.before != null || it.to != null || it.correct != null)){
+        return '<li>' + tfbFixHTML(it) + '</li>';
+      }
+      if(isObject(it)){
+        return '<li>' + Object.keys(it).map(function(k){
+          return '<span class="tfb-kv"><b>' + esc(tfbLabel(k)) + '</b>' + tfbText(it[k]) + '</span>';
+        }).join('') + '</li>';
+      }
+      return '<li>' + tfbText(it) + '</li>';
+    }).join('') + '</ul>';
+  }
+  if(isObject(v)){
+    if(v.from != null || v.wrong != null || v.before != null || v.to != null || v.correct != null){
+      return '<p class="tfb-p">' + tfbFixHTML(v) + '</p>';
+    }
+    return Object.keys(v).filter(function(k){
+      return v[k] != null && String(v[k]).trim() !== '';
+    }).map(function(k){
+      return '<span class="tfb-kv"><b>' + esc(tfbLabel(k)) + '</b>' + tfbText(v[k]) + '</span>';
+    }).join('');
+  }
+  return '<p class="tfb-p">' + tfbText(v) + '</p>';
+}
+/* Mom 이 적는 feedback 은 문자열일 수도, 객체일 수도 있어요 — 둘 다 받아요 */
+function readingFbObj(){
+  var f = reading.sub ? reading.sub.feedback : null;
+  if(typeof f === 'string'){
+    var s = f.trim();
+    return s ? { note: s } : null;
+  }
+  if(isObject(f)){
+    var any = Object.keys(f).some(function(k){
+      var v = f[k];
+      if(v == null) return false;
+      if(typeof v === 'string') return !!v.trim();
+      if(Array.isArray(v)) return v.length > 0;
+      if(isObject(v)) return Object.keys(v).length > 0;
+      return true;
+    });
+    return any ? f : null;
+  }
+  return null;
+}
+var TFB_META_KEYS = ['teacher', 'by', 'from', 'author', 'name', 'updatedAt', 'updateAt', 'at', 'time', 'createdAt', 'ts', 'date', 'source', 'version', 'forText'];
+var TFB_SECTIONS = [
+  { keys: ['praise', 'good', 'great', 'strengths', 'wellDone', 'liked', 'plus', 'pluses', 'best', 'nice'], icon: '🌟', title: 'What you did well', cls: 'good' },
+  { keys: ['fix', 'fixes', 'grammar', 'corrections', 'correction', 'improve', 'edits', 'edit', 'polish', 'smallFixes', 'mistakes'], icon: '✏️', title: 'Small fixes', cls: 'fix' },
+  { keys: ['because', 'reason', 'reasons', 'evidence', 'why', 'support'], icon: '💡', title: 'Your because-reason', cls: 'why' },
+  { keys: ['rewrite', 'better', 'corrected', 'model', 'sample', 'stronger', 'improved'], icon: '✨', title: 'A stronger version', cls: 'model' },
+  { keys: ['next', 'nextTime', 'tip', 'tips', 'goal', 'goals', 'practice', 'tryThis'], icon: '🎯', title: 'Next time', cls: 'next' },
+  { keys: ['note', 'notes', 'comment', 'comments', 'message', 'feedback', 'body', 'overall', 'general'], icon: '💬', title: 'Note', cls: 'note' }
+];
+function readingFeedbackHTML(){
+  var fb = readingFbObj();
+  if(!fb) return '';
+  var used = {};
+  var secs = TFB_SECTIONS.map(function(sec){
+    var hit = null;
+    sec.keys.forEach(function(k){
+      if(hit == null && fb[k] != null && String(fb[k]).trim() !== '') hit = k;
+    });
+    if(hit == null) return '';
+    used[hit] = 1;
+    return '<div class="tfb-sec ' + sec.cls + '"><div class="tfb-h"><span aria-hidden="true">' + sec.icon + '</span>' + esc(sec.title) + '</div>' +
+      tfbValueHTML(fb[hit]) + '</div>';
+  }).join('');
+  /* 이름을 모르는 칸도 버리지 않고 그대로 보여 줘요 */
+  var extra = Object.keys(fb).filter(function(k){
+    if(used[k] || TFB_META_KEYS.indexOf(k) >= 0) return false;
+    var v = fb[k];
+    if(v == null) return false;
+    if(typeof v === 'string') return !!v.trim();
+    if(Array.isArray(v)) return v.length > 0;
+    if(isObject(v)) return Object.keys(v).length > 0;
+    return true;
+  }).map(function(k){
+    return '<div class="tfb-sec"><div class="tfb-h"><span aria-hidden="true">💬</span>' + esc(tfbLabel(k)) + '</div>' + tfbValueHTML(fb[k]) + '</div>';
+  }).join('');
+  if(!secs && !extra) return '';
+  var teacher = tfbFirst(fb, ['teacher', 'by', 'from', 'author']);
+  if(isObject(teacher)) teacher = tfbFirst(teacher, ['name', 'displayName', 'title']);
+  var when = tfbWhen(tfbFirst(fb, ['updatedAt', 'updateAt', 'at', 'time', 'createdAt', 'ts']));
+  var foot = [teacher ? esc(String(teacher)) : '', when].filter(function(x){ return !!x; }).join(' · ');
+  var cur = String(reading.summary || '').trim();
+  var wroteFor = String(reading.fbText || ((reading.sub && typeof reading.sub.text === 'string') ? reading.sub.text : '')).trim();
+  var stale = (wroteFor && cur && wroteFor !== cur)
+    ? '<div class="tfb-stale"><span aria-hidden="true">✏️</span> Mom wrote this for your earlier writing. Save your new version and she will read it again.</div>'
+    : '';
+  return '<div class="tfb" id="readingTeacherFb">' +
+    '<div class="tfb-head"><span class="tfb-badge" aria-hidden="true">👩‍🏫</span>' +
+      '<div><h3 class="tfb-title">Teacher\u2019s Feedback</h3>' +
+      '<p class="tfb-sub">' + ((reading.sub && reading.sub.title) ? esc(String(reading.sub.title)) : 'Your summary') + '</p></div></div>' +
+    secs + extra + stale +
+    (foot ? '<div class="tfb-foot">' + foot + '</div>' : '') +
+    '<button class="tfb-refresh" type="button" data-rsfbrefresh="1"><span aria-hidden="true">🔄</span> Check for new feedback</button>' +
+    '</div>';
+}
 /* 소문자로 바꾸고 문장부호를 걷어 낸 비교용 글 — "Luna's" → "luna's" */
 function readingNormText(s){
   return String(s || '').toLowerCase()
@@ -8167,6 +8484,7 @@ function readingSummaryCheck(){
   readingSummarySave();
   var kps = (r && Array.isArray(r.keyPoints)) ? r.keyPoints : [];
   var res = { kind: 'plain', ok: [], miss: [], words: readingSummaryWords(text) };
+  res.hasBecause = /\bbecause\b/i.test(text);
   if(res.words < 5){
     res.kind = 'short';
   } else if(!kps.length){
@@ -8180,6 +8498,8 @@ function readingSummaryCheck(){
     res.kind = res.miss.length ? 'partial' : 'all';
   }
   reading.summaryRes = res;
+  /* save the child's writing to Firebase too, so Mom can read and correct it */
+  readingSummarySubmit();
   renderReading();
   var fb = document.getElementById('readingSummaryFb');
   if(fb && fb.scrollIntoView){ try{ fb.scrollIntoView({ block: 'center' }); }catch(e){} }
@@ -8190,6 +8510,8 @@ function readingSummaryInput(el){
   readingSummarySave();
   var c = document.getElementById('readingSummaryCount');
   if(c) c.textContent = readingSummaryWords(reading.summary) + ' words';
+  readingFitInput();
+  readingPaintSaved();
   if(reading.summaryRes){
     reading.summaryRes = null;
     var fb = document.getElementById('readingSummaryFb');
@@ -8201,6 +8523,12 @@ function readingSummaryToggle(){
   renderReading();
   var s = document.getElementById('readingSample');
   if(reading.sampleOpen && s && s.scrollIntoView){ try{ s.scrollIntoView({ block: 'center' }); }catch(e){} }
+}
+function readingBecauseHTML(res){
+  if(!res || res.kind === 'short') return '';
+  return res.hasBecause
+    ? '<div class="sfb-because ok"><span aria-hidden="true">✅</span> You told why with “because”.</div>'
+    : '<div class="sfb-because"><span aria-hidden="true">💡</span> Add “because” and your reason — why is this the main idea?</div>';
 }
 function readingSummaryFbHTML(r){
   var res = reading.summaryRes;
@@ -8214,6 +8542,7 @@ function readingSummaryFbHTML(r){
       '<ul class="sfb-list">' + res.ok.map(function(kp){
         return '<li><span class="sfb-ic" aria-hidden="true">✅</span>' + esc(kp.label) + '</li>';
       }).join('') + '</ul>' +
+      readingBecauseHTML(res) +
       (sample && !reading.sampleOpen ? '<div class="sfb-model"><b>Model Summary</b>' + esc(sample) + '</div>' : '') + '</div>';
   }
   if(res.kind === 'partial'){
@@ -8224,20 +8553,24 @@ function readingSummaryFbHTML(r){
         res.miss.map(function(kp){
           return '<li><b>' + esc(kp.label) + '</b>' + (kp.hint ? esc(kp.hint) : '') + '</li>';
         }).join('') + '</ul>' +
-      '<div class="sfb-tip">Fix your sentence, then press Check My Summary again.</div></div>';
+      readingBecauseHTML(res) +
+      '<div class="sfb-tip">Fix your sentence, then press Check & Save again.</div></div>';
   }
   /* keyPoints 가 없는 예전 지문 — 채점 대신 안내만 해요 */
   return '<div class="sfb plain"><div class="sfb-t">👍 Nice work writing a summary!</div>' +
     'This passage has no key points saved yet, so I cannot check it part by part. ' +
-    (sample ? 'Compare your sentence with the Sample Summary.' : 'Read your sentence again: does it tell the main idea in your own words?') + '</div>';
+    (sample ? 'Compare your sentence with the Sample Summary.' : 'Read your sentence again: does it tell the main idea in your own words?') +
+    readingBecauseHTML(res) + '</div>';
 }
 function readingSummaryHTML(r){
   var kid = vocab.kid === 'Luna' ? 'Luna' : 'Stella';
+  /* Stella 는 main idea 한 문장 + because 로 이유 쓰기를 함께 연습해요 */
   var help = kid === 'Luna'
     ? 'Write 1–2 short sentences telling who, what happened, and why.'
-    : 'Write 1–2 sentences in English telling the main idea of this passage.';
+    : 'Write the main idea in 1 sentence, and explain your reason using "because"!';
   var sample = (r && r.sampleSummary) ? String(r.sampleSummary) : '';
   var wc = readingSummaryWords(reading.summary || '');
+  var waiting = !!(reading.sub && reading.sub.text && !readingFbObj());
   return '<div class="summary-card" id="readingSummary">' +
     '<div class="summary-head"><span class="summary-badge" aria-hidden="true">✍️</span>' +
       '<div><h3 class="summary-title">My Summary</h3><p class="summary-q">What is the main idea?</p></div></div>' +
@@ -8246,13 +8579,16 @@ function readingSummaryHTML(r){
       'placeholder="Write your sentence here…" aria-label="My summary of the passage"></textarea>' +
     '<div class="summary-count" id="readingSummaryCount">' + wc + ' words</div>' +
     '<div class="summary-actions">' +
-      '<button class="btn primary" type="button" data-rscheck="1">Check My Summary</button>' +
+      '<button class="btn primary" type="button" data-rscheck="1">Check &amp; Save</button>' +
+      '<button class="btn ghost" type="button" data-rssave="1"><span aria-hidden="true">💾</span> Save</button>' +
       (sample ? '<button class="btn ghost" type="button" data-rssample="1" aria-pressed="' + (reading.sampleOpen ? 'true' : 'false') + '">' +
         (reading.sampleOpen ? '<span aria-hidden="true">🙈</span> Hide Sample' : '<span aria-hidden="true">👀</span> Sample Summary') + '</button>' : '') +
     '</div>' +
     ((sample && reading.sampleOpen) ? '<div class="summary-sample" id="readingSample"><b>Sample Summary</b>' + esc(sample) + '</div>' : '') +
     '<div class="summary-fb" id="readingSummaryFb">' + readingSummaryFbHTML(r) + '</div>' +
-    '</div>';
+    '<div class="summary-saved" id="readingSummarySaved"></div>' +
+    (waiting ? '<div class="summary-wait"><span aria-hidden="true">👩‍🏫</span> Mom will write her feedback here after she reads your summary.</div>' : '') +
+    '</div>' + readingFeedbackHTML();
 }
 
 function renderReading(){
@@ -8263,6 +8599,7 @@ function renderReading(){
   if(busy || fail){ box.innerHTML = vocabDayMsgHTML(busy, fail); return; }
   var sig = readingSig();
   if(reading.sig !== sig){ reading.sig = sig; reading.kid = vocab.kid; readingReset(); }
+  readingLoadRemote();
   var r = vocabReadingFor(vocab.kid);
   if(!r){
     box.innerHTML = '<div class="vocab-daymsg"><span aria-hidden="true">📖</span> No reading passage for this date.</div>';
@@ -8355,6 +8692,8 @@ function renderReading(){
   box.innerHTML = html;
   var sum = document.getElementById('readingSummaryInput');
   if(sum) sum.value = reading.summary || '';
+  readingFitInput();
+  readingPaintSaved();
 }
 
 /* =========================================================
@@ -8739,6 +9078,8 @@ function bindEvents(){
     }
     if(t.closest('[data-rcheck]')){ readingCheck(); return; }
     if(t.closest('[data-rscheck]')){ readingSummaryCheck(); return; }
+    if(t.closest('[data-rssave]')){ readingSummarySubmit(); return; }
+    if(t.closest('[data-rsfbrefresh]')){ readingFeedbackRefresh(); return; }
     if(t.closest('[data-rssample]')){ readingSummaryToggle(); return; }
     if(t.closest('[data-rreset]')){ readingAgain(); return; }
     if(t.closest('[data-rretry]')){ readingRetry(); return; }
